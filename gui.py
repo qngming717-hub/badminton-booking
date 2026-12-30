@@ -42,6 +42,8 @@ UA = ('Mozilla/5.0 (Linux; Android 14; Mobile) '
       'Mobile Safari/537.36')
 VENUE_NO = '001'
 FIELD_TYPE_NO = '03'  # 03=科学羽毛球 13=东风羽毛球
+CAMPUS_FILE = os.path.join(DIR, 'campus.json')
+CAMPUS_OPTIONS = [('03', '科学羽毛球'), ('13', '东风羽毛球')]
 
 HISTORY = None
 HISTORY_ERROR = False
@@ -144,6 +146,66 @@ def load_accounts_to_state():
         STATE['cookies'] = [None] * len(accs)
         STATE['logged'] = [False] * len(accs)
         STATE['grid'] = None
+
+
+def campus_label(field_type_no=None):
+    val = str(FIELD_TYPE_NO if field_type_no is None else field_type_no)
+    return dict(CAMPUS_OPTIONS).get(val, '')
+
+
+def load_campus_choice():
+    global FIELD_TYPE_NO
+    val = '03'
+    try:
+        with open(CAMPUS_FILE, encoding='utf-8') as f:
+            raw = json.load(f)
+        if isinstance(raw, dict):
+            v = str(raw.get('field_type_no') or '').strip()
+            if v in dict(CAMPUS_OPTIONS):
+                val = v
+    except Exception:
+        pass
+    FIELD_TYPE_NO = val
+
+
+def save_campus_choice(val):
+    try:
+        recovery.atomic_json(CAMPUS_FILE, {'field_type_no': val})
+        return True
+    except Exception:
+        return False
+
+
+def switch_campus(val):
+    """切换校区（03=科学羽毛球 / 13=东风羽毛球），清空当前余位表并持久化。"""
+    global FIELD_TYPE_NO
+    val = str(val or '').strip()
+    if val not in dict(CAMPUS_OPTIONS):
+        return False, '校区参数无效'
+    with LOCK:
+        if STATE['job']['state'] in ('waiting', 'running'):
+            return False, '当前有预约任务进行中，不能切换校区'
+        if STATE['login']['running']:
+            return False, '正在登录账号，请稍后再切换校区'
+        if STATE['sched'].get('state') in ('running', 'waiting_grid', 'logging_in'):
+            return False, '自动预约流程进行中，不能切换校区'
+        if val == FIELD_TYPE_NO:
+            return True, '当前已是' + campus_label(val)
+        FIELD_TYPE_NO = val
+        STATE['grid'] = None
+        STATE['grid_invalid'] = False
+        try:
+            _CHECK_CACHE.clear()
+        except Exception:
+            pass
+        try:
+            _VOUCHER_CACHE['ts'] = 0.0
+        except Exception:
+            pass
+    if not save_campus_choice(val):
+        with LOCK:
+            STATE['health']['notice'] = '校区设置保存失败，重启后会恢复默认'
+    return True, '已切换到' + campus_label(val)
 
 
 _CAMPUS_LOCK = threading.Lock()
@@ -1613,6 +1675,8 @@ def state_snapshot():
             'sched': {'state': STATE['sched'].get('state', 'off'),
                       'logs': list(STATE['sched'].get('logs', []))},
             'field_type_no': FIELD_TYPE_NO,
+            'campus_label': campus_label(),
+            'campus_options': [{'value': v, 'label': l} for v, l in CAMPUS_OPTIONS],
             'venue_no': VENUE_NO,
         }
 
@@ -1761,6 +1825,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({'ok': True, 'probe': report})
             except Exception as e:
                 self._json({'ok': False, 'msg': '探测失败（%s）' % type(e).__name__})
+        elif path == '/api/campus':
+            ok, msg = switch_campus(body.get('field_type_no') if isinstance(body, dict) else '')
+            self._json({'ok': ok, 'msg': msg, 'field_type_no': FIELD_TYPE_NO,
+                        'campus_label': campus_label()})
         elif path == '/api/grid':
             ok, msg = grid_refresh()
             self._json({'ok': ok, 'msg': msg})
@@ -1921,6 +1989,7 @@ def main():
         HISTORY_ERROR = True
     load_accounts_to_state()
     load_campus_config_to_state()
+    load_campus_choice()
     load_plan()
     print('cgyy 羽毛球预约 GUI: http://127.0.0.1:%d/' % PORT, flush=True)
     try:

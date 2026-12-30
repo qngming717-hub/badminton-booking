@@ -2,6 +2,7 @@
 accounts.txt
 campus_net.json
 plan.json
+campus.json
 web-boot.request
 .env
 .env.*

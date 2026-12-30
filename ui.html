@@ -58,6 +58,11 @@ header h1{font-size:18px;margin:0;font-weight:750;letter-spacing:.3px;line-heigh
 .pill:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.9}
 .pill.ok{background:rgba(16,185,129,.22);color:#a7f3d0;border-color:rgba(110,231,183,.35)}
 .pill.warn{background:rgba(245,158,11,.22);color:#fde68a;border-color:rgba(252,211,77,.35)}
+.campusSwitch{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
+.campusSwitch button{border:0;background:transparent;color:#cbd5e1;font:inherit;font-weight:650;font-size:13px;padding:7px 12px;cursor:pointer}
+.campusSwitch button+button{border-left:1px solid rgba(255,255,255,.14)}
+.campusSwitch button.on{background:linear-gradient(135deg,#10b981,#087769);color:#fff}
+.campusSwitch button:disabled{opacity:.5;cursor:not-allowed}
 /* Main & Cards */
 main{max-width:1180px;margin:14px auto 48px;padding:0 14px;display:flex;flex-direction:column;gap:16px}
 .card{
@@ -435,10 +440,14 @@ section[id]{scroll-margin-top:86px}
     </span>
     <div>
       <h1>羽毛球预约助手</h1>
-      <span class="brandSub">郑州某大学体育馆 · 科学羽毛球</span>
+      <span class="brandSub" id="brandSub">郑州某大学体育馆 · 科学羽毛球</span>
     </div>
   </div>
   <div class="clock"><b id="srvClock">--:--:--</b><small id="countdown"></small></div>
+  <div class="campusSwitch" role="group" aria-label="切换校区">
+    <button type="button" data-campus="03" onclick="switchCampus('03')" title="科学校区 · 科学羽毛球">科学</button>
+    <button type="button" data-campus="13" onclick="switchCampus('13')" title="东风校区 · 东风羽毛球">东风</button>
+  </div>
   <div id="pill" class="pill">连接中…</div>
 </header>
 <main>
@@ -550,7 +559,7 @@ section[id]{scroll-margin-top:86px}
         <div class="planPreview" id="planTargetPreview">请点击下方表格自由点选 1 个或 2 个时段格子</div>
         <div class="row" style="margin:0"><button type="button" id="btnClearPlanTargets" class="stepBtn">清空选择</button><span id="planState" class="planStatePill">未启用</span></div>
       </div>
-      <div class="muted">点 1 个格子 = 预约该 1 小时（4 个账号）；点 2 个格子 = 预约这 2 个时段（8 个账号，支持不连续或不同场地）；再次点击可取消选中。</div>
+      <div class="muted">当前校区：<b id="planCampusNote">科学羽毛球</b>。点 1 个格子 = 预约该 1 小时（4 个账号）；点 2 个格子 = 预约这 2 个时段（8 个账号，支持不连续或不同场地）；再次点击可取消选中。</div>
       <div class="planDateRow">
         <label>预约日期 <input type="date" id="planDate"></label>
         <button type="button" class="planDateChip" data-offset="0">今天</button>
@@ -915,6 +924,37 @@ $('historyNext').onclick=()=>loadHistory(shiftDay($('historyDate').value || date
 $('historyToday').onclick=()=>loadHistory(dateHere());
 $('historyRefresh').onclick=()=>loadHistory();
 
+/* ---------- 校区切换 ---------- */
+function updateCampusUI(){
+  if(!S) return;
+  const ft=String(S.field_type_no||'03');
+  const label=S.campus_label || (ft==='13'?'东风羽毛球':'科学羽毛球');
+  const sub=$('brandSub'); if(sub) sub.textContent='郑州某大学体育馆 · '+label;
+  const note=$('planCampusNote'); if(note) note.textContent=label;
+  const busy=!!(S.login?.running || ['running','waiting'].includes(S.job?.state) || ['running','waiting_grid','logging_in'].includes(S.sched?.state));
+  document.querySelectorAll('.campusSwitch button').forEach(b=>{
+    const on=b.dataset.campus===ft;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.disabled=busy;
+  });
+}
+async function switchCampus(val){
+  if(!S || String(S.field_type_no)===String(val)) return;
+  const name=val==='13'?'东风羽毛球':'科学羽毛球';
+  if(!confirm('切换到「'+name+'」校区？\n切换后需要重新刷新场地。')) return;
+  try{
+    const r=await fetch('/api/campus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({field_type_no:val})});
+    const j=await r.json();
+    if(!j.ok){ alert(j.msg||'切换失败'); return; }
+    sel={court:null,start:null};
+    picks=[]; manualChoice=true;
+    await pollNow();
+    $('gridHint').textContent='已切换到'+name+'，正在读取场地…';
+    if(S && S.accounts.some(a=>a.logged)) fetchGrid(true);
+  }catch(e){ alert('切换失败，请检查本地服务是否正常'); }
+}
+
 /* ---------- 轮询 ---------- */
 async function poll(){
   try {
@@ -958,6 +998,7 @@ function renderHealth(){
 function onState(){
   scheduleHistory();
   renderHealth();
+  updateCampusUI();
   // pill
   const ok = S.accounts.filter(a => a.logged).length;
   const pill = $('pill');
