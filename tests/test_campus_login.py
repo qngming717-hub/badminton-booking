@@ -1,4 +1,4 @@
-"""Offline tests for ZZULI Dr.COM campus network login and GUI integration."""
+"""Offline tests for campus Dr.COM network login and GUI integration."""
 import base64
 import copy
 import http.client
@@ -77,7 +77,7 @@ class CampusLoginUnitTests(unittest.TestCase):
 
     def test_inspect_portal_detects_mode_port_and_isp(self):
         html = (
-            '<html><head><title>郑州轻工业大学校园网认证</title></head><body>'
+            '<html><head><title>郑州某大学校园网认证</title></head><body>'
             '<script>var v46ip="10.60.0.210"; var ep_port="801"; var page_data_encrypt="1"; '
             'var api="http://10.168.6.10:801/eportal/portal/login";</script>'
             '<select><option value="@inside">校内资源</option><option value="@lt">联通</option></select>'
@@ -97,7 +97,7 @@ class CampusLoginUnitTests(unittest.TestCase):
         self.assertEqual(res['isp_options'][0]['value'], '@inside')
         self.assertEqual(res['isp_options'][1]['value'], '@lt')
 
-    def test_acsetting_login_for_zzuli_inside_and_verify(self):
+    def test_acsetting_login_for_campus_inside_and_verify(self):
         calls = []
         logged_in = {'ok': False}
 
@@ -130,7 +130,7 @@ class CampusLoginUnitTests(unittest.TestCase):
         self.assertEqual(res['mode'], 'acsetting')
         self.assertTrue(res['venue_ready'])
 
-    def test_eportal_v2_xor_encrypt_login_for_zzuli_inside(self):
+    def test_eportal_v2_xor_encrypt_login_for_campus_inside(self):
         ip = '10.60.0.210'
         key = cl.drcom_key(ip)
         logged_in = {'ok': False}

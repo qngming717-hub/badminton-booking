@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""郑州轻工业大学（ZZULI）校园网 Dr.COM / ePortal 自动认证脚本（仅 Python 标准库）。
+"""郑州某大学校园网 Dr.COM / ePortal 自动认证脚本（仅 Python 标准库）。
 
 支持环境：Android Termux（平板）/ Windows / Linux / macOS，无任何第三方依赖。
-默认配置面向校内网（zzuli-inside，无运营商后缀），也支持配置联通/移动/电信后缀。
+默认配置面向校内网（校内资源 @inside），也支持配置无后缀或联通/移动/电信后缀。
 
 常用命令：
     python campus_login.py setup                  # 交互配置 campus_net.json
@@ -48,12 +48,12 @@ DEFAULT_PORTAL_HOST = '10.168.6.10'
 DEFAULT_PORTAL_PORT = 801
 DEFAULT_AC_IP = '10.168.6.9'
 DEFAULT_AC_NAME = ''
-DEFAULT_ISP = '@inside'  # 实测 10.168.6.10 校内资源（zzuli-inside）页面下拉项为 @inside
+DEFAULT_ISP = '@inside'  # 实测 10.168.6.10 校内资源页面下拉项为 @inside
 DEFAULT_TERM_TYPE = 1  # 1=PC/平板(,0,), 2=手机(,1,)
 DEFAULT_LOGIN_MODE = 'auto'
 VALID_LOGIN_MODES = ('auto', 'eportal_v2', 'acsetting', 'drcom_legacy')
 ISP_PRESETS = (
-    ('@inside', '校内资源（zzuli-inside，@inside）'),
+    ('@inside', '校内资源（@inside）'),
     ('', '校园用户（无后缀）'),
     ('@dx', '校园电信（@dx）'),
     ('@lt', '校园联通（@lt）'),
@@ -104,7 +104,7 @@ def _decode_bytes(data):
 
 
 def is_safe_campus_host(host):
-    """Only allow private/campus LAN IPv4 addresses or *.zzuli.edu.cn hosts."""
+    """Only allow private/campus LAN IPv4 addresses or allowed campus domain hosts."""
     if not host or not isinstance(host, str):
         return False
     h = host.strip().lower().rstrip('.')
@@ -213,7 +213,7 @@ def merge_config(patch, existing=None):
     auto_login = bool(patch.get('auto_login', base['auto_login']))
     portal_host = str(patch.get('portal_host', base['portal_host']) or DEFAULT_PORTAL_HOST).strip()
     if not is_safe_campus_host(portal_host):
-        raise ValueError('认证网关地址仅允许校园内网 IP 或 zzuli.edu.cn 域名')
+        raise ValueError('认证网关地址仅允许校园内网 IP 或学校域名')
     try:
         portal_port = int(patch.get('portal_port', base['portal_port']))
     except (TypeError, ValueError):
@@ -758,7 +758,7 @@ def _format_account(user, isp, term_type, prefixed=True):
 
 
 def _login_acsetting(info, user, pw, isp, term_type, timeout):
-    """ZZULI Dr.COM ePortal ACSetting POST login (10.168.6.10:801/eportal/?c=ACSetting&a=Login)."""
+    """Campus Dr.COM ePortal ACSetting POST login (10.168.6.10:801/eportal/?c=ACSetting&a=Login)."""
     host = info['portal_host']
     port = info['portal_port']
     ip = info['wlan_user_ip']
@@ -971,7 +971,7 @@ def _choose_modes(requested_mode, detected_modes):
 
 
 def campus_login(cfg, *, force=False, timeout=8, verify_venue=True):
-    """Execute ZZULI campus network authentication and verify reachability."""
+    """Execute campus network authentication and verify reachability."""
     c = dict(default_config(), **(cfg or {}))
     user = c.get('user', '').strip()
     pw = c.get('pw', '').strip()
@@ -999,7 +999,7 @@ def campus_login(cfg, *, force=False, timeout=8, verify_venue=True):
 
     if not info['wlan_user_ip']:
         return {'ok': False, 'state': 'no_ip', 'fatal_auth': False,
-                'msg': '未获取到校园网本机 IP，请检查 Wi-Fi（zzuli-inside）是否已连接',
+                'msg': '未获取到校园网本机 IP，请检查校园网 Wi-Fi 是否已连接',
                 'venue_ready': False, 'mode': '', 'ip': ''}
 
     if not is_safe_campus_host(info['portal_host']):
@@ -1124,7 +1124,7 @@ def probe_portal(cfg=None, timeout=5):
 
 def interactive_setup(path=DEFAULT_CONFIG_FILE):
     existing = load_config(path)
-    print('==== 郑州轻工业大学校园网配置向导 ====')
+    print('==== 郑州某大学校园网配置向导 ====')
     print('配置文件:', path)
     cur_user = existing.get('user', '')
     user = input('学号/工号%s: ' % (' [%s]' % cur_user if cur_user else '')).strip() or cur_user
@@ -1175,7 +1175,7 @@ def run_daemon(path=DEFAULT_CONFIG_FILE, interval=60, cooldown=120):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='郑州轻工业大学（ZZULI）校园网 Dr.COM 登录工具（仅标准库）')
+    parser = argparse.ArgumentParser(description='郑州某大学校园网 Dr.COM 登录工具（仅标准库）')
     parser.add_argument('action', nargs='?', default='login',
                         choices=('login', 'status', 'probe', 'logout', 'setup', 'daemon'),
                         help='执行动作（默认 login）')
