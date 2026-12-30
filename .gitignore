@@ -1,0 +1,42 @@
+# Personal credentials and local runtime config (NEVER commit)
+accounts.txt
+campus_net.json
+plan.json
+web-boot.request
+.env
+.env.*
+
+# Runtime data, sessions, logs, vouchers, and local databases
+cookies/
+cookies*.json
+logs/
+run_logs/
+vouchers/
+backups/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Reverse engineering artifacts, packages, and temp files
+_apk_extracted/
+tools_dl/
+*.apk
+*.deb
+*.log
+
+# Python / Node / IDE / OS artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+node_modules/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

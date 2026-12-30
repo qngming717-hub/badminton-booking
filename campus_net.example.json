@@ -1,0 +1,12 @@
+{
+  "user": "你的校园网学号",
+  "pw": "你的校园网密码",
+  "isp": "@inside",
+  "auto_login": false,
+  "portal_host": "10.168.6.10",
+  "portal_port": 801,
+  "wlan_ac_ip": "10.168.6.9",
+  "wlan_ac_name": "",
+  "term_type": 1,
+  "login_mode": "auto"
+}

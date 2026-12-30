@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>羽毛球预约助手</title>
+<style>
+:root{
+  --brand:#087769;--brand-d:#065f54;--brand-soft:#e6f6f2;--brand-line:#a7dfd3;
+  --green:#0d9468;--green-d:#067452;--blue:#0284c7;--red:#dc2626;--amber:#b45309;--indigo:#4338ca;
+  --bg:#eef4f2;--card:#ffffff;--surface:#f6faf8;--surface-2:#edf4f1;
+  --line:#dbe6e2;--line-strong:#c4d5cf;--text:#0f2321;--text-2:#2c4340;--muted:#5c7270;
+  --radius:16px;--radius-sm:10px;
+  --shadow:0 2px 10px rgba(11,34,32,.05),0 1px 2px rgba(11,34,32,.04);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:linear-gradient(180deg,#dfece8 0%,#eef4f2 240px,#f3f7f6 100%);
+  min-height:100vh;color:var(--text);
+  font-family:system-ui,-apple-system,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.5;
+}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:6px;color:var(--brand-d)}
+/* Header */
+header{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:12px 20px;
+  background:linear-gradient(135deg,#0a201e 0%,#103631 58%,#0d2a2b 100%);
+  color:#f8fafc;
+  box-shadow:0 4px 18px rgba(8,28,26,.22);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brandMark{
+  width:36px;height:36px;border-radius:11px;flex-shrink:0;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#10b981,#087769);
+  box-shadow:0 2px 8px rgba(16,185,129,.32);
+}
+.brandMark svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header h1{font-size:18px;margin:0;font-weight:750;letter-spacing:.3px;line-height:1.2}
+.brandSub{display:block;font-size:11.5px;color:#9fd4c9;font-weight:500;letter-spacing:.2px}
+.clock{
+  display:flex;flex-direction:column;line-height:1.2;
+  padding:6px 12px;border-radius:11px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+}
+.clock b{font-size:20px;font-variant-numeric:tabular-nums;color:#6ee7b7;letter-spacing:.5px}
+.clock small{color:#cbd5e1;font-size:12px;margin-top:1px}
+.pill{
+  margin-left:auto;padding:7px 14px;border-radius:999px;font-weight:650;
+  background:rgba(255,255,255,.14);color:#e2e8f0;font-size:13.5px;
+  display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.14);
+}
+.pill:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.9}
+.pill.ok{background:rgba(16,185,129,.22);color:#a7f3d0;border-color:rgba(110,231,183,.35)}
+.pill.warn{background:rgba(245,158,11,.22);color:#fde68a;border-color:rgba(252,211,77,.35)}
+/* Main & Cards */
+main{max-width:1180px;margin:14px auto 48px;padding:0 14px;display:flex;flex-direction:column;gap:16px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;box-shadow:var(--shadow);
+}
+.cardHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cardHead h2{
+  font-size:16.5px;margin:0;font-weight:750;color:var(--text);
+  display:inline-flex;align-items:center;gap:8px;letter-spacing:.1px;
+}
+.stepTag{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:26px;height:24px;padding:0 7px;border-radius:7px;
+  background:var(--brand-soft);color:var(--brand-d);font-size:12px;font-weight:800;
+  font-variant-numeric:tabular-nums;border:1px solid var(--brand-line);
+}
+.secIcon{width:18px;height:18px;stroke:var(--brand);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+/* Interactive Controls */
+button,select,input{font:inherit;transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .1s ease}
+button{
+  border:1px solid var(--line-strong);background:#fff;border-radius:10px;
+  padding:8px 15px;min-height:38px;cursor:pointer;font-weight:600;color:var(--text-2);
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+button:hover:not(:disabled){background:var(--surface);border-color:#9db9b0}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{
+  outline:2px solid var(--blue);outline-offset:2px;
+}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 1px 3px rgba(8,119,105,.24)}
+button.primary:hover:not(:disabled){background:var(--brand-d);border-color:var(--brand-d)}
+button.danger{background:#fff;border-color:#fca5a5;color:var(--red)}
+button.danger:hover:not(:disabled){background:#fef2f2;border-color:#ef4444}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.big{font-size:16.5px;padding:11px 28px;min-height:46px;border-radius:12px}
+input,select{
+  border:1px solid var(--line-strong);border-radius:10px;padding:8px 11px;min-height:38px;
+  background:#fff;color:var(--text);
+}
+input:hover,select:hover{border-color:#9eb7af}
+input:focus,select:focus{outline:2px solid rgba(8,119,105,.22);border-color:var(--brand)}
+/* Shortcuts Nav */
+.shortcuts{
+  display:flex;gap:8px;flex-wrap:wrap;
+  background:rgba(255,255,255,.86);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:13px;padding:6px;box-shadow:var(--shadow);
+}
+.shortcuts a{
+  padding:8px 14px;border-radius:9px;color:var(--text-2);background:transparent;
+  font-size:13.5px;font-weight:650;text-decoration:none;
+  display:inline-flex;align-items:center;gap:6px;transition:background-color .16s ease,color .16s ease;
+}
+.shortcuts a:hover{background:var(--brand-soft);color:var(--brand-d)}
+.shortcuts a svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.82}
+/* Health Status Grid */
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:6px}
+.checks div{
+  display:flex;flex-direction:column;gap:4px;
+  padding:11px 13px;border-radius:12px;background:var(--surface);border:1px solid var(--line);
+  font-size:12.5px;color:var(--muted);
+}
+.checks b{font-size:13.5px;font-weight:700;color:var(--text);overflow-wrap:anywhere;display:flex;align-items:center;gap:6px}
+.checks b.good{color:var(--green-d)}.checks b.attention,#healthNotice{color:var(--amber)}
+.checks b.good:before,.checks b.attention:before{content:"";width:7px;height:7px;border-radius:50%;flex-shrink:0;background:currentColor}
+#healthNotice:not(:empty){margin-top:10px;padding:9px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;font-size:13.5px;font-weight:600}
+/* Details & Logs */
+pre{
+  background:#0f1d24;color:#d6e4e8;border:1px solid #1e333c;border-radius:11px;
+  padding:11px 13px;font-size:12.5px;line-height:1.5;max-height:185px;overflow:auto;
+  white-space:pre-wrap;word-break:break-all;margin:8px 0 0;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+details summary{cursor:pointer;color:var(--text-2);font-size:13.5px;font-weight:600;margin-top:10px;list-style-position:outside;padding:4px 0}
+#campusPanel{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+#campusPanel>summary{margin-top:0}
+/* Accounts */
+.accLampBar{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-top:4px}
+.accLamp{
+  display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:10px;
+  background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:650;
+  color:var(--text-2);font-variant-numeric:tabular-nums;
+}
+.accLamp.ok{background:#f1fbf7;border-color:#bde8db;color:#0f3a34}
+.accLamp.bad{background:#fff5f5;border-color:#fecaca;color:#991b1b}
+.accLamp .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:#cbd5e1}
+.accLamp .dot.ok{background:#10b981;box-shadow:0 0 0 3px #d1fae5}
+.accLamp .dot.bad{background:#ef4444;box-shadow:0 0 0 3px #fee2e2}
+.accLamp small{margin-left:auto;font-size:11.5px;font-weight:600;opacity:.75}
+#accEditor{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+#accEditor>summary{margin-top:0}
+.accRow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.accRow .idx{width:64px;font-weight:700;color:var(--text-2);font-variant-numeric:tabular-nums}
+.accRow .accUser{width:170px}
+.accRow .accPw{width:210px}
+.accRow .dot{width:11px;height:11px;border-radius:50%;background:#cbd5e1;display:inline-block;margin:0 4px}
+.accRow .dot.ok{background:#10b981;box-shadow:0 0 0 3px #d1fae5}
+.accRow .dot.bad{background:#ef4444;box-shadow:0 0 0 3px #fee2e2}
+.accRow .del{margin-left:auto;padding:5px 12px;min-height:34px;color:var(--red);border-color:#fecaca}
+/* Grid */
+.tableWrap{overflow-x:auto;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:#fcfdfd;padding:6px}
+table{border-collapse:separate;border-spacing:4px;width:100%;min-width:640px}
+th,td{text-align:center;padding:8px 5px;font-variant-numeric:tabular-nums;border-radius:8px}
+th{font-size:12.5px;color:var(--muted);font-weight:700;background:var(--surface)}
+th.timecol,td.timecol{text-align:left;white-space:nowrap;font-weight:650;font-size:13px;color:var(--text-2);width:116px;padding-left:8px}
+td.cell{cursor:pointer;font-weight:750;font-size:15px;border:2px solid transparent;user-select:none;transition:transform .1s ease,filter .15s ease,background-color .15s ease}
+td.cell:hover:not(.f0):not(.last){filter:brightness(.96)}
+td.cell.f4{background:#dcf7ee;color:#066e5e}
+td.cell.fp{background:#fef3c7;color:#9a5204}
+td.cell.f0{background:#f1f5f4;color:#94a3b8;font-weight:500}
+td.cell.sel{outline:3px solid var(--blue);outline-offset:-1px}
+td.cell.picked{background:var(--brand);color:#fff}
+td.cell.last{cursor:not-allowed;opacity:.55}
+#selPanel{margin-top:12px}
+.selBox{border:1px solid var(--brand-line);border-radius:13px;padding:14px 16px;background:var(--surface)}
+.selBox .title{font-size:15.5px;font-weight:750;margin-bottom:6px;color:var(--text)}
+.selBox .warn{color:var(--amber);font-weight:650}
+.assign{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 18px;margin-top:8px;font-size:13.5px}
+.assign div{padding:3px 0}
+.bookRow{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.bookRow label{display:flex;align-items:center;gap:6px;font-weight:650;color:var(--text-2)}
+.bookRow input[type=number]{width:76px}
+/* Job & Tables */
+.jobState{font-weight:700}
+.jobTable{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px;min-width:0}
+.jobTable th,.jobTable td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;border-radius:0}
+.jobTable th{background:var(--surface);font-size:12.5px;color:var(--muted);font-weight:700}
+.jobTable tr:last-child td{border-bottom:0}
+.jobTable .pending{color:#a16207;font-weight:650}.jobTable .unknown{color:#4338ca;font-weight:650}.jobTable .ok{color:var(--green-d);font-weight:700}.jobTable .fail{color:#b91c1c;font-weight:700}
+/* Modal / Voucher */
+.modal{position:fixed;inset:0;background:rgba(10,32,30,.56);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:100;padding:14px}
+.modal.show{display:flex}
+.modalCard{
+  background:#fff;border-radius:18px;max-width:540px;width:100%;max-height:88vh;overflow:auto;
+  padding:20px 22px 22px;box-shadow:0 18px 50px rgba(8,28,26,.34);border:1px solid var(--line);
+}
+.vHead{font-size:18px;font-weight:750;text-align:center;margin-bottom:10px;color:var(--text)}
+.vBanner{background:var(--brand-soft);text-align:center;color:var(--brand-d);padding:9px;border-radius:10px;margin-bottom:12px;font-weight:700;font-size:14px}
+.vRow{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+.vRow span:first-child{color:var(--muted)}
+.vRow b{font-weight:700;color:var(--text);text-align:right;word-break:break-all}
+.vField{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:10px}
+.vField .vn{font-weight:750;font-size:15px;margin-bottom:4px;color:var(--brand-d)}
+.vQr{text-align:center;margin-top:14px}
+.vQr img{width:210px;height:210px;image-rendering:pixelated;border:1px solid var(--line);border-radius:10px;background:#fff;padding:4px}
+.vQr p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.vClose{width:100%;margin-top:14px}
+/* Plan Controls */
+.planRow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:8px 0}
+.planRow label{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--text-2);font-size:14px}
+.planRow input[type=checkbox]{width:18px;height:18px;min-height:18px;accent-color:var(--brand)}
+/* Voucher Grid */
+.voucherGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(256px,1fr));gap:12px}
+.vCard{
+  border:1px solid var(--line);border-radius:14px;padding:14px 15px;background:var(--surface);
+  display:flex;flex-direction:column;gap:5px;transition:border-color .16s ease,box-shadow .16s ease;
+}
+.vCard:hover{border-color:var(--brand-line);box-shadow:0 4px 12px rgba(8,119,105,.08)}
+.vCard .vTop{display:flex;justify-content:space-between;align-items:center;font-weight:750;font-size:15px;margin-bottom:3px;color:var(--text)}
+.vCard .badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#dcf7ee;color:#066e5e}
+.vCard .badge.unpaid{background:#fef3c7;color:#9a5204}
+.vCard .vLine{font-size:13px;color:var(--text-2);display:flex;justify-content:space-between;gap:8px}
+.vCard .vLine span:first-child{color:var(--muted);white-space:nowrap}
+.vCard .vLine b{text-align:right;word-break:break-all;font-variant-numeric:tabular-nums}
+.vCard img.qr{width:136px;height:136px;align-self:center;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:4px;image-rendering:pixelated;cursor:zoom-in}
+.vCard .qrHint{text-align:center;font-size:12px;color:var(--muted)}
+section[id]{scroll-margin-top:86px}
+#jobResults,.historyTable{overflow:auto}
+/* Court Map */
+.courts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:10px 0}
+.courtBox{padding:13px 14px;border:1px solid #d4e3de;border-radius:14px;background:#f7fbf9;min-width:0}
+.courtBox:only-child{max-width:540px}
+.courtHead,.courtFoot,.runLine{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.courtHead strong{font-size:16.5px;color:#0f3a34}
+.courtHead time,.courtFoot{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.courtFoot b{color:var(--brand-d)}
+.pitch{
+  position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px;
+  isolation:isolate;background:#e6faf3;margin:11px 0;border:5px solid #0d554c;
+  border-radius:9px;padding:3px;min-height:136px;
+}
+.pitch:before{content:"";position:absolute;top:-3px;bottom:-3px;left:50%;transform:translateX(-50%);width:4px;background:repeating-linear-gradient(0deg,#174941 0 3px,#8eb2a9 3px 5px)}
+.pitch:after{content:"";position:absolute;pointer-events:none;inset:6px 7%;border:1px solid #fff8;border-width:1px 2px}
+.pitch button{
+  position:relative;background:#d8e7e3;color:#415955;padding:10px 6px;border:0;border-radius:4px;
+  font-size:12px;font-weight:550;line-height:1.4;min-width:0;min-height:56px;opacity:1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+.pitch button b{display:block;font-size:13.5px;font-weight:750}
+.pitch button.confirmed{color:#fff;background:#087769}
+.pitch button.pending{color:#704100;background:#fde68a}
+.pitch button.failed{color:#991b1b;background:#fecdd3}
+.pitch button.unmatched,.pitch button.unknown{color:#3730a3;background:#e0e7ff}
+.pitch button:enabled:hover,.pitch button:focus-visible{filter:brightness(1.08);outline:2.5px solid #38bdf8;outline-offset:-2.5px}
+.meter{display:flex;gap:3px;width:76px}
+.meter i{height:6px;background:#d5e2df;flex:1;border-radius:3px}
+.meter i.hit{background:var(--brand)}
+.mapHelp{font-size:12.5px;color:var(--muted);margin:6px 0 2px}
+/* Combo Selector */
+#comboAccounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+#comboAccounts button{font-size:14px;text-align:left;min-height:58px;padding:9px 12px;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+#comboAccounts button small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:var(--muted)}
+#comboAccounts button[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-d);box-shadow:inset 0 0 0 1px var(--brand)}
+#comboAccounts button:disabled{background:#f1f5f4;opacity:.72;color:#64748b}
+#comboCount{font-size:14px;color:var(--brand-d);margin-right:auto}
+#comboOptions .row button,.pair button{padding:8px 12px;font-size:13.5px}
+.pair{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pair select{min-width:0}
+/* Plan Workspace inside Booking Card */
+.modeBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.modeTabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--surface);border:1px solid var(--line);flex-wrap:wrap}
+.modeTabs button{border:0;background:transparent;min-height:36px;padding:7px 14px;border-radius:9px;color:var(--text-2);font-size:14px;font-weight:650}
+.modeTabs button:hover:not(.primary){background:rgba(8,119,105,.08);color:var(--brand-d)}
+.modeTabs button.primary{background:var(--brand);color:#fff;box-shadow:0 1px 4px rgba(8,119,105,.25)}
+.planDot{width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 0 2px rgba(16,185,129,.28);display:none}
+.planDot.on{display:inline-block}
+.modeTabs button.primary .planDot.on{background:#a7f3d0;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.planBanner{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:9px 13px;margin:0 0 12px;border-radius:11px;
+  background:var(--brand-soft);border:1px solid var(--brand-line);color:var(--brand-d);font-size:13.5px;
+}
+.planBanner[hidden]{display:none}
+.planBanner button{min-height:32px;padding:5px 12px;font-size:13px;border-color:var(--brand-line)}
+.planTopBar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:11px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);margin-bottom:10px;
+}
+.planPreview{font-size:14.5px;font-weight:750;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.planPreview b{color:var(--brand-d)}
+.planStatePill{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e2e8f0;color:#475569}
+.planStatePill.armed{background:#dcf7ee;color:#066e5e}
+.planStatePill.running{background:#dbeafe;color:#1d4ed8}
+.planStatePill.warn{background:#fef3c7;color:#9a5204}
+.planStatePill.fail{background:#fee2e2;color:#b91c1c}
+.planDateRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
+.planDateRow label{display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:14px;color:var(--text-2)}
+.planDateChip{padding:5px 12px;min-height:34px;border-radius:999px;font-size:13px;font-weight:650;background:var(--surface);border:1px solid var(--line);color:var(--text-2)}
+.planDateChip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+#planTable td.pcell{
+  cursor:pointer;font-size:12.5px;font-weight:650;color:var(--muted);background:#f3f7f6;
+  border:1.5px solid transparent;user-select:none;min-width:56px;height:36px;
+}
+#planTable td.pcell:hover{background:#e4f3ee;color:var(--brand-d);border-color:var(--brand-line)}
+#planTable td.pcell.alt{background:#eef9f5;color:#1b6b5f;border-color:#cdeae1}
+#planTable td.pcell.picked{background:var(--brand);color:#fff;font-weight:750;border-color:#05544a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.planLegend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:8px 0 12px;align-items:center}
+.planLegend span{display:inline-flex;align-items:center;gap:5px}
+.planLegend i{display:inline-block;width:12px;height:12px;border-radius:4px}
+.planBox{padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);margin-top:10px}
+.planEnableLabel{
+  padding:6px 12px;border-radius:9px;background:#fff;border:1px solid var(--brand-line);
+  color:var(--brand-d)!important;font-weight:700!important;
+}
+.planSrSelect{display:none}
+/* History Section (Redesigned) */
+.historyToolbar{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
+.historyTop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.historyTop label{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--text-2)}
+.stepBtn{padding:8px 11px;font-size:13px;min-height:38px}
+.histChips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.histChips:empty{display:none}
+.histChip{
+  padding:5px 12px;min-height:32px;border-radius:999px;font-size:12.5px;font-weight:650;
+  background:var(--surface);border:1px solid var(--line);color:var(--text-2);font-variant-numeric:tabular-nums;
+}
+.histChip:hover:not(.active){background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-d)}
+.histChip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+#histNotice{color:var(--amber);margin:6px 0 0}
+#histNotice:empty{display:none}
+.histStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 10px}
+.histStat{
+  background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--brand-line);
+  border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;
+}
+.histStat.ok{border-top-color:var(--brand)}
+.histStat.warn{border-top-color:#f59e0b}
+.histStat.danger{border-top-color:#ef4444}
+.histStat .k{font-size:12.5px;color:var(--muted);font-weight:600}
+.histStat strong{display:block;font-size:22px;line-height:1.15;color:var(--text);font-variant-numeric:tabular-nums;margin-top:2px}
+.histStat.ok strong{color:var(--brand-d)}
+.histStat.danger strong{color:#b91c1c}
+.histProgress{height:6px;border-radius:999px;background:#dce7e4;overflow:hidden;margin-top:6px}
+.histProgress i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#10b981,#087769);transition:width .25s ease}
+.histFootNote{font-size:12.5px;color:var(--muted);margin:4px 0 12px;line-height:1.5}
+.histAlert{
+  padding:10px 13px;border-radius:11px;background:#fffbeb;border:1px solid #fde68a;
+  color:#92400e;font-size:13px;font-weight:600;margin:0 0 12px;
+}
+.histFilter{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0 14px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:11px;width:fit-content}
+.histFilter button{
+  border:0;background:transparent;padding:6px 13px;min-height:32px;border-radius:8px;
+  font-size:13px;color:var(--muted);font-weight:650;
+}
+.histFilter button[aria-pressed=true]{background:#fff;color:var(--brand-d);box-shadow:0 1px 3px rgba(11,34,32,.1)}
+.histRuns{display:flex;flex-direction:column;gap:14px}
+.histRunCard{
+  border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fbfdfc;
+  box-shadow:0 1px 4px rgba(11,34,32,.03);
+}
+.histRunHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.histRunLeft{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.histRunRight{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.srcTag{font-size:12px;font-weight:750;padding:3px 9px;border-radius:7px;background:var(--brand-soft);color:var(--brand-d);border:1px solid var(--brand-line)}
+.srcTag.auto{background:#e0f2fe;color:#0369a1;border-color:#bae6fd}
+.srcTag.combo{background:#ede9fe;color:#5b21b6;border-color:#ddd6fe}
+.srcTag.single{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.srcTag.extra{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+.runClock{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:600}
+.runStatus{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:#f1f5f9;color:#475569}
+.runStatus.ok{background:#dcf7ee;color:#066e5e}
+.runStatus.warn{background:#fef3c7;color:#9a5204}
+.runStatus.fail{background:#fee2e2;color:#b91c1c}
+.runCounts{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.runCounts span{padding:2px 8px;border-radius:999px;background:var(--surface-2);font-weight:600}
+.runCounts .cOk{background:#dcf7ee;color:#066e5e}
+.runCounts .cFail{background:#fee2e2;color:#b91c1c}
+.runCounts .cWarn{background:#fef3c7;color:#9a5204}
+.histRunCard details{margin:10px 0 0;border-top:1px dashed var(--line);padding-top:8px}
+.histRunCard summary{font-weight:650;color:var(--text-2);margin-top:0}
+.historyTable td{white-space:nowrap}
+.billCode{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:var(--muted)}
+.stPill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.stPill.st-confirmed{background:#dcf7ee;color:#066e5e}
+.stPill.st-pending{background:#fef3c7;color:#9a5204}
+.stPill.st-failed{background:#fee2e2;color:#b91c1c}
+.stPill.st-unknown,.stPill.st-unmatched{background:#e0e7ff;color:#3730a3}
+.archiveRow{border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-d);padding:5px 11px;min-height:32px;font-size:12.5px;border-radius:8px}
+.archiveRow:hover{background:#d4f0e8}
+/* Event Timeline */
+.histEventsCard{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.histEventsCard summary{margin-top:0;font-weight:700;color:var(--text)}
+.eventTimeline{list-style:none;margin:10px 0 2px;padding:0 0 0 14px;border-left:2px solid var(--line-strong);display:flex;flex-direction:column;gap:8px}
+.eventTimeline li{position:relative;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13.5px;line-height:1.55;padding:6px 10px;border-radius:9px;background:#fff;border:1px solid var(--line)}
+.eventTimeline li:before{content:"";position:absolute;left:-20px;top:13px;width:9px;height:9px;border-radius:50%;background:var(--brand);border:2px solid #fff;box-shadow:0 0 0 1px var(--line-strong)}
+.eventTimeline li.ev-login:before{background:#4f46e5}
+.eventTimeline li.ev-plan:before{background:#d97706}
+.eventTimeline li.ev-order:before{background:#dc2626}
+.evTime{font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:700;color:var(--muted)}
+.evKind{font-size:11.5px;font-weight:750;padding:1px 7px;border-radius:6px;background:var(--brand-soft);color:var(--brand-d)}
+.evKind.k-login{background:#e0e7ff;color:#3730a3}
+.evKind.k-plan{background:#fef3c7;color:#92400e}
+.evKind.k-order{background:#fee2e2;color:#b91c1c}
+.evAcct{font-size:12px;font-weight:650;color:var(--text-2);background:var(--surface-2);padding:1px 7px;border-radius:6px}
+.histEmpty{
+  text-align:center;padding:24px 16px;border-radius:13px;border:1px dashed var(--line-strong);
+  background:var(--surface);color:var(--muted);font-size:13.5px;margin-top:10px;
+}
+@media(max-width:660px){
+  #comboAccounts,.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pair button{justify-self:end}
+  #comboCount{width:100%}
+  .histStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  header{padding:10px 14px;gap:10px}
+  .shortcuts a{flex:1;justify-content:center;padding:8px 6px;font-size:12.5px}
+  .card{padding:14px 13px}
+  .historyTop input,.historyTop select{max-width:100%}
+  .historyTop button{padding:7px 10px}
+  section[id]{scroll-margin-top:130px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="brandMark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="12" y1="5" x2="12" y2="19"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+    </span>
+    <div>
+      <h1>羽毛球预约助手</h1>
+      <span class="brandSub">ZZULI 体育馆 · 科学羽毛球</span>
+    </div>
+  </div>
+  <div class="clock"><b id="srvClock">--:--:--</b><small id="countdown"></small></div>
+  <div id="pill" class="pill">连接中…</div>
+</header>
+<main>
+  <nav class="shortcuts" aria-label="快捷访问">
+    <a href="#booking"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/></svg>选场预约</a>
+    <a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>今日场地</a>
+    <a href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>执行进度</a>
+    <a href="#booking" id="navPlan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>预约计划</a>
+    <a href="#history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><polyline points="12 7 12 12 16 14"/></svg>预约历史</a>
+  </nav>
+  <section class="card" aria-label="运行状态">
+    <div class="cardHead">
+      <h2><svg class="secIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>运行状态</h2>
+      <div class="row" style="margin:0"><button id="btnNet">检查校园网</button><button id="btnCampusLogin">登录校园网</button></div>
+      <span class="muted" id="healthTime">连接中…</span>
+    </div>
+    <div class="checks muted" id="checks"></div>
+    <div id="healthNotice" role="status"></div>
+    <details id="campusPanel">
+      <summary>校园网自动认证设置（校内网 zzuli-inside / Dr.COM）<span id="campusSummary" class="muted" style="margin-left:8px"></span></summary>
+      <div class="muted" style="margin-top:6px">凭据单独保存在本机 <code>campus_net.json</code>，已存密码不回显；留空密码保留原密码。</div>
+      <div class="planRow" style="margin-top:8px">
+        <label>学号/账号 <input id="campusUser" placeholder="校园网账号" autocomplete="off" style="width:160px"></label>
+        <label>密码 <input id="campusPw" type="password" placeholder="留空保留已保存密码" autocomplete="off" style="width:170px"></label>
+        <label>网络类型
+          <select id="campusIsp">
+            <option value="@inside">校内资源（zzuli-inside，@inside）</option>
+            <option value="">校园用户（无后缀）</option>
+            <option value="@dx">校园电信（@dx）</option>
+            <option value="@lt">校园联通（@lt）</option>
+            <option value="@unicom">中国联通（@unicom）</option>
+            <option value="@cmcc">中国移动（@cmcc）</option>
+            <option value="@telecom">中国电信（@telecom）</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="campusAuto"> 掉线时自动认证（含夜间/早晨定时预约前）</label>
+      </div>
+      <div class="row">
+        <button id="btnCampusSave" class="primary">保存校园网配置</button>
+        <button id="btnCampusLogin2">立即登录校园网</button>
+        <button id="btnCampusProbe">探测认证页</button>
+        <span id="campusMsg" class="muted"></span>
+      </div>
+      <pre id="campusLogs">暂无校园网认证日志</pre>
+    </details>
+  </section>
+  <!-- 账号管理 -->
+  <section class="card" id="accounts">
+    <div class="cardHead">
+      <h2><span class="stepTag">01</span>账号管理</h2>
+      <div class="row" style="margin:0"><span id="accStatus" class="muted"></span><button id="btnLogin">重新登录</button></div>
+    </div>
+    <div id="accLampBar" class="accLampBar" aria-label="账号登录状态"></div>
+    <details id="accEditor">
+      <summary>展开编辑账号与密码</summary>
+      <div class="muted" style="margin-top:6px">已保存的密码不会显示。留空保留该学号的原密码，新增学号请填写密码。</div>
+      <div id="accList"></div>
+      <div class="row">
+        <button id="btnAdd">＋ 添加账号</button>
+        <button id="btnSave" class="primary">保存并重新登录</button>
+      </div>
+    </details>
+    <details><summary>登录日志</summary><pre id="loginLogs"></pre></details>
+  </section>
+
+  <!-- 选场与自动预约计划 -->
+  <section class="card" id="booking">
+    <div class="cardHead">
+      <h2><span class="stepTag">02</span>选择场地与时段</h2>
+      <div class="row" id="gridHeaderTools" style="margin:0"><span id="gridStatus" class="muted"></span><select id="gridInterval" aria-label="余位自动刷新"><option value="0">手动刷新</option><option value="60">每 1 分钟</option><option value="120" selected>每 2 分钟</option><option value="300">每 5 分钟</option></select><button id="btnGrid">刷新场地</button></div>
+    </div>
+    <div class="modeBar">
+      <div class="modeTabs" role="tablist" aria-label="预约模式">
+        <button id="comboMode" class="primary" aria-pressed="true">自由组合</button>
+        <button id="batchMode" aria-pressed="false">8 账号整场</button>
+        <button id="planMode" aria-pressed="false"><span id="planModeDot" class="planDot" aria-hidden="true"></span>自动预约计划</button>
+      </div>
+      <span class="muted" id="accountState" style="margin-left:auto"></span>
+      <button id="checkAccounts">核验今日订单</button>
+    </div>
+    <div id="planActiveBanner" class="planBanner" hidden>
+      <span id="planBannerText"></span>
+      <button type="button" id="btnOpenPlanFromBanner">查看 / 修改计划</button>
+    </div>
+    <div id="liveBookingArea">
+      <div id="comboOptions">
+        <div class="muted">任选 1～8 个账号，按点击顺序配对，一人一格。也可先选格子，再随机分配账号。</div>
+        <div id="comboAccounts"></div>
+        <div class="row" style="margin:8px 0 12px">
+          <strong id="comboCount" aria-live="polite"></strong>
+          <button id="allAvailable">全选可用账号</button>
+          <button id="randomUsers" disabled>随机分配</button>
+          <button id="clearChoices">清空</button>
+        </div>
+      </div>
+      <div id="gridHint" class="muted"></div>
+      <div class="tableWrap"><table id="gridTable"></table></div>
+      <div id="selPanel"></div>
+      <div class="row bookRow">
+        <label style="display:none">开始时间 <input id="startTime" type="time" value="07:01"></label>
+        <label>换号间隔 <input id="gap" type="number" value="30" min="1" max="300"> 秒</label>
+        <label style="display:none" title="某格被抢且同场同时段没有空位时，是否允许该账号改约其他场地同一时段的空位（默认不允许）"><input id="allowOther" type="checkbox" style="width:18px;height:18px"> 被抢时允许改约其他场同时段</label>
+        <button id="btnBook" class="primary big" disabled>开始预约</button>
+        <button id="btnCancel" class="danger" style="display:none">取消任务</button>
+      </div>
+    </div>
+    <div id="planWorkspace" hidden>
+      <div class="planTopBar">
+        <div class="planPreview" id="planTargetPreview">请点击下方表格自由点选 1 个或 2 个时段格子</div>
+        <div class="row" style="margin:0"><button type="button" id="btnClearPlanTargets" class="stepBtn">清空选择</button><span id="planState" class="planStatePill">未启用</span></div>
+      </div>
+      <div class="muted">点 1 个格子 = 预约该 1 小时（4 个账号）；点 2 个格子 = 预约这 2 个时段（8 个账号，支持不连续或不同场地）；再次点击可取消选中。</div>
+      <div class="planDateRow">
+        <label>预约日期 <input type="date" id="planDate"></label>
+        <button type="button" class="planDateChip" data-offset="0">今天</button>
+        <button type="button" class="planDateChip" data-offset="1">明天</button>
+        <button type="button" class="planDateChip" data-offset="2">后天</button>
+      </div>
+      <div class="tableWrap"><table id="planTable"></table></div>
+      <div class="planLegend">
+        <span><i style="background:var(--brand)"></i>已选时段（点 1 格选 1 格，最多选 2 格）</span>
+        <span><i style="background:#eef9f5;border:1px solid #cdeae1"></i>备选兜底范围</span>
+      </div>
+      <div class="planBox">
+        <div class="planRow" style="margin-top:0">
+          <label class="planEnableLabel"><input type="checkbox" id="planEnabled"> 启用自动预约</label>
+          <label><input type="checkbox" id="planAltCourt"> 该场不行时自动换其他场地</label>
+          <label><input type="checkbox" id="planAltSlot"> 该时段不行时自动换其他时段</label>
+          <label><input type="checkbox" id="planAllowOther"> 被抢时允许改约其他场同时段</label>
+        </div>
+        <div class="planRow">
+          <label>开始时间 <input type="time" id="planStart" value="07:01"></label>
+          <label>换号间隔 <input type="number" id="planGap" value="30" min="1" max="300" style="width:76px"> 秒</label>
+          <select id="planCourt" class="planSrSelect" aria-label="首选场地"></select>
+          <select id="planSlot" class="planSrSelect" aria-label="首选时段"></select>
+        </div>
+        <div class="row">
+          <button id="btnSavePlan" class="primary big">保存自动预约计划</button>
+          <span id="planMsg" class="muted"></span>
+        </div>
+      </div>
+      <details><summary>调度日志</summary><pre id="planLogs">暂无</pre></details>
+    </div>
+  </section>
+
+  <!-- 执行 -->
+  <section class="card" id="progress">
+    <div class="cardHead"><h2><span class="stepTag">03</span>执行情况</h2><span id="jobState" class="muted"></span></div>
+    <div id="jobTarget" class="muted"></div>
+    <div id="jobMap"></div>
+    <pre id="jobLogs">尚无任务</pre>
+    <div id="jobResults"></div>
+    <button id="btnVerify" style="display:none">重新核验订单（仅查询）</button>
+  </section>
+
+  <!-- 今日凭证 -->
+  <section class="card" id="today">
+    <div class="cardHead"><h2><span class="stepTag">04</span>今日预约凭证</h2><div class="row" style="margin:0"><span id="voucherStatus" class="muted"></span><button id="btnVouchers">刷新凭证</button></div></div>
+    <div id="todayMap"></div>
+    <div id="voucherList" class="voucherGrid"><div class="muted">加载中…</div></div>
+  </section>
+  <section class="card" id="history">
+    <div class="cardHead">
+      <h2><span class="stepTag">05</span>预约历史</h2>
+      <div class="row" style="margin:0"><button id="historyToday">今天</button><button id="historyRefresh">刷新记录</button></div>
+    </div>
+    <div class="historyToolbar">
+      <div class="historyTop">
+        <button id="historyPrev" class="stepBtn" aria-label="上一天">‹ 上一天</button>
+        <label>查询日期 <input id="historyDate" type="date"></label>
+        <button id="historyNext" class="stepBtn" aria-label="下一天">下一天 ›</button>
+        <select id="historyDays" aria-label="有记录的日期"><option value="">有记录的日期</option></select>
+      </div>
+      <div id="historyChips" class="histChips" aria-label="最近有记录的日期"></div>
+    </div>
+    <p class="muted" id="histNotice" role="status"></p>
+    <div id="historyBody"><span class="muted">正在读取本机记录…</span></div>
+  </section>
+</main>
+<div id="modal" class="modal" onclick="if(event.target===this) closeModal()">
+  <div class="modalCard"><div id="modalBody"></div></div>
+</div>
+<script>
+let S = null;
+let srvOffset = 0;
+let sel = {court: null, start: null};
+let accBuilt = false;
+let accDirty = false;
+let gridKey = null;
+let gridFetching = false, gridError = false;
+let lastAutoTry = 0;
+let jobLogLen = 0;
+let lastJobDoneSig = '';
+let vouchersAfterLogin = false;
+let planBuilt = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const srvNow = () => Date.now() / 1000 + srvOffset;
+function todayAt(h, m, s=0){ const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m, s).getTime() / 1000; }
+function fmtTime(ep){ const d = new Date(ep * 1000); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2,'0')).join(':'); }
+function pad2(n){ return String(n).padStart(2, '0'); }
+function totalFree(){ if(!S || !S.grid) return 0; let t = 0; for(const r of S.grid.rows) for(const c of S.grid.courts) t += (r.free[c] || 0); return t; }
+
+/* 场地按实际编号、开始和结束时间分组。换场后仍保留原场的缺口。 */
+const mapLabels={confirmed:'已确认',pending:'待确认',failed:'失败',unknown:'未知',unmatched:'未查到',waiting:'待执行',skipped:'未执行',moved:'已改约',missing:'无记录'};
+const cellPriority={missing:0,moved:1,skipped:1,waiting:1,failed:2,unmatched:2,unknown:3,pending:4,confirmed:5};
+function slotParts(field){
+  const m=String(field).match(/(\d+)-([1-4])\s*$/);
+  return m ? [m[1].padStart(2,'0'), Number(m[2])] : null;
+}
+function courtGroups(rows, target=[], active=false){
+  const groups=new Map();
+  function put(r){
+    const parts=slotParts(r.field);
+    if(!parts) return;
+    const [court,q]=parts;
+    const key=[r.begin,r.end,court].join('|');
+    if(!groups.has(key)) groups.set(key,{key,court,begin:r.begin,end:r.end,cells:Array(4).fill(null)});
+    const cells=groups.get(key).cells;
+    if(!cells[q-1] || cellPriority[r.status] > cellPriority[cells[q-1].status]) cells[q-1]=r;
+  }
+  for(const [i,field,begin,end] of target){
+    const actual=rows.find(r=>r.i===i);
+    if(!actual) put({i,field,begin,end,status:active?'waiting':'skipped'});
+    else if(actual.field!==field) put({i,field,begin,end,status:'moved',note:'改约至 '+actual.field});
+  }
+  rows.forEach(put);
+  return Array.from(groups.values()).sort((a,b)=>a.key.localeCompare(b.key));
+}
+const clickData=new WeakMap();
+function bindMap(container, rows, target=[], active=false, history=false){
+  const groups=courtGroups(rows,target,active);
+  const contents=[];
+  const html=groups.map(g=>{
+    const count=g.cells.filter(c=>c && c.status==='confirmed').length;
+    const buttons=g.cells.map((row,index)=>{
+      const r=row || {status:'missing'};
+      const num=g.court+'-'+(index+1);
+      const text=!history && !row && container.id==='todayMap'?'选此格':mapLabels[r.status] || '未知';
+      const label=r.i?'账号 '+r.i:'未确认';
+      const gap=!history && !row && container.id==='todayMap';
+      const key=contents.push(gap?{gap:true,court:g.court,begin:g.begin,end:g.end,field:'羽毛球'+num}:row)-1;
+      const clickable=gap || row && (history || r.oid || r.note || r.msg);
+      return `<button class="${esc(r.status)}" data-cell="${key}" ${clickable?'':'disabled'} aria-label="${esc(num+' '+g.begin+' '+label+' '+text)}"><b>${esc(num)} · ${esc(label)}</b>${text}</button>`;
+    }).join('');
+    return `<article class="courtBox"><div class="courtHead"><strong>${esc(g.court)} 号场</strong><time>${esc(g.begin)} – ${esc(g.end)}</time></div>
+      <div class="pitch">${buttons}</div>
+      <div class="courtFoot"><b>${count===4?'整场已确认':'已确认 '+count+' / 4'}</b><span class="meter" aria-hidden="true">${g.cells.map(c=>'<i class="'+(c && c.status==='confirmed'?'hit':'')+'"></i>').join('')}</span></div></article>`;
+  }).join('');
+  const help=history?'点格子查看当时的记录。':'点已确认的格子查看凭证，点未查到的格子可进入自由组合。余位以场馆实时查询为准。';
+  container.innerHTML=html?'<div class="courts">'+html+'</div><div class="mapHelp">'+help+'</div>':'';
+  clickData.set(container,contents);
+  container.onclick=e=>{
+    const btn=e.target.closest('button[data-cell]');
+    if(!btn) return;
+    const r=clickData.get(container)[Number(btn.dataset.cell)];
+    if(!r) return;
+    if(r.gap || (!history && !r.oid && ['failed','unmatched'].includes(r.status))){
+      chooseMissing(r); return;
+    }
+    if(!history && r.oid && r.acct) showVoucher({dataset:{oid:r.oid,acct:r.acct}});
+    else showLocalRow(r,container.dataset.day);
+  };
+}
+function showLocalRow(row,day){
+  const body=$('modalBody');
+  const fields=[['预约日期',day],['场地',row.field],['时段',row.begin+' – '+row.end],['账号','账号 '+row.i],
+    ['状态',mapLabels[row.status]],['说明',row.note||row.msg],['订单号',row.bill||row.oid],['记录时间',row.ts]];
+  body.innerHTML='<div class="vHead">预约记录</div>'+fields.filter(([,v])=>v).map(([k,v])=>`<div class="vRow"><span>${k}</span><b>${esc(v)}</b></div>`).join('')+
+    (row.oid && row.current?'<button id="liveDetail" class="vClose primary">向学校查询订单及凭证</button>':'')+
+    '<button class="vClose" onclick="closeModal()">关闭</button>';
+  $('modal').classList.add('show');
+  if($('liveDetail')) $('liveDetail').onclick=()=>{
+    const acct=S && S.accounts[row.current-1];
+    if(!acct || !acct.logged){ alert('原账号尚未登录，请先登录并刷新记录'); return; }
+    showVoucher({dataset:{oid:row.oid,acct:acct.user}});
+  };
+}
+let jobMapKey='';
+function updateJobMap(j){
+  const key=JSON.stringify([j.state,j.target && j.target.assign,j.results]);
+  if(key===jobMapKey) return;
+  jobMapKey=key;
+  bindMap($('jobMap'),j.results||[],j.target && j.target.assign || [],j.state!=='done');
+}
+function showTodayMap(list){
+  const rows=list.map(v=>({i:v.acct_index,field:v.FieldName,begin:String(v.BeginTime).slice(0,5),
+    end:String(v.EndTime).slice(0,5),status:'confirmed',oid:v.OID,acct:v.acct}));
+  bindMap($('todayMap'),rows);
+}
+let histVersion=-1, histRequest=0, histTimer, historyToday='';
+function dateHere(){
+  const now=new Date(srvNow()*1000);
+  return now.getFullYear()+'-'+pad2(now.getMonth()+1)+'-'+pad2(now.getDate());
+}
+function scheduleHistory(){
+  const today=dateHere();
+  if(historyToday && historyToday!==today){
+    if($('historyDate').value===historyToday) $('historyDate').value=today;
+    histVersion=-1;
+    vouchersAfterLogin=false;
+    ++voucherRequest;
+    $('todayMap').replaceChildren();
+    $('voucherList').textContent='等待今天的预约凭证';
+    $('voucherStatus').textContent='';
+  }
+  historyToday=today;
+  if(histVersion===S.history_rev) return;
+  histVersion=S.history_rev;
+  clearTimeout(histTimer);
+  histTimer=setTimeout(()=>loadHistory(),350);
+}
+let histFilter='all', lastHistData=null;
+function shiftDay(dayStr, delta){
+  const parts=String(dayStr || dateHere()).split('-').map(Number);
+  if(parts.length!==3 || parts.some(isNaN)) return dateHere();
+  const d=new Date(parts[0], parts[1]-1, parts[2]+delta);
+  return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+}
+function chipLabel(day){
+  const today=dateHere(), yest=shiftDay(today, -1);
+  if(day===today) return '今天 · '+day.slice(5);
+  if(day===yest) return '昨天 · '+day.slice(5);
+  return day.slice(5);
+}
+function renderHistoryChips(days, activeDay){
+  const box=$('historyChips');
+  if(!box) return;
+  const shown=(days || []).slice(0, 8);
+  if(!shown.length){ box.replaceChildren(); return; }
+  box.innerHTML=shown.map(d=>`<button type="button" class="histChip ${d===activeDay?'active':''}" data-day="${esc(d)}">${esc(chipLabel(d))}</button>`).join('');
+  box.onclick=e=>{
+    const btn=e.target.closest('button[data-day]');
+    if(btn) loadHistory(btn.dataset.day);
+  };
+}
+async function loadHistory(day=$('historyDate').value || dateHere()){
+  const seq=++histRequest;
+  $('histNotice').textContent='正在读取本机记录…';
+  try{
+    const res=await fetch('/api/history?day='+encodeURIComponent(day),{cache:'no-store'});
+    const data=await res.json();
+    if(seq!==histRequest) return;
+    if(!data.ok) throw new Error('读取失败');
+    $('historyDate').value=data.day;
+    $('historyDays').innerHTML='<option value="">有记录的日期</option>'+data.days.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+    $('historyDays').value=data.days.includes(data.day)?data.day:'';
+    renderHistoryChips(data.days, data.day);
+    $('histNotice').textContent=S && S.history_error?'部分记录写入失败，请检查本机存储。':'';
+    lastHistData=data;
+    renderHistory(data);
+  } catch(e){
+    if(seq!==histRequest) return;
+    $('histNotice').textContent='本机历史暂不可用，请检查服务和存储空间。';
+    $('historyBody').replaceChildren();
+  }
+}
+const srcClassMap={'自动计划':'auto','自由组合':'combo','单账号预约':'single','已归档凭证':'extra'};
+const evKindLabel={network:'网络',login:'登录',plan:'计划',order:'下单'};
+function renderHistory(data){
+  const body=$('historyBody'), m=data.metrics || {total:0,filled:0,login:[]};
+  const list=data.runs.flatMap(r=>r.rows).concat(data.extras);
+  const confirmed=new Set(list.filter(r=>r.status==='confirmed').map(r=>r.oid || [r.field,r.begin,r.i].join('|'))).size;
+  const failed=list.filter(r=>r.status==='failed').length;
+  const pct=m.total?Math.round(m.filled*100/m.total):null;
+  const ratio=pct==null?'暂无':pct+'%';
+  const runs=data.runs.slice();
+  if(data.extras.length) runs.push({source:'已归档凭证',rows:data.extras,target:[]});
+  const events=data.events || [];
+  if((histFilter==='runs' && !runs.length && events.length) || (histFilter==='events' && !events.length && runs.length)) histFilter='all';
+
+  body.innerHTML=`<div class="histStats">
+    <div class="histStat ${confirmed?'ok':''}"><span class="k">当日已确认订单</span><strong>${confirmed} 笔</strong></div>
+    <div class="histStat ${failed?'danger':''}"><span class="k">当日失败记录</span><strong>${failed} 笔</strong></div>
+    <div class="histStat"><span class="k">近 30 天完整任务</span><strong>${m.filled} / ${m.total}</strong></div>
+    <div class="histStat ${pct!=null && pct>=80?'ok':pct!=null?'warn':''}"><span class="k">近 30 天完整率</span><strong>${ratio}</strong>
+      <div class="histProgress" aria-hidden="true"><i style="width:${pct||0}%"></i></div>
+    </div>
+  </div>
+  <div class="histFootNote">完整任务要求同场连续两小时各确认 4 格；自由组合、单账号预约、已取消任务和单独归档凭证不计入完整率。</div>`;
+
+  if(m.login && m.login.length){
+    const alertDiv=document.createElement('div');
+    alertDiv.className='histAlert';
+    alertDiv.textContent='近 30 天登录核验未通过：'+m.login.map(a=>(a.current?'账号 '+a.current:'原账号 '+a.i)+'（'+a.count+' 次）').join('，');
+    body.append(alertDiv);
+  }
+
+  if(runs.length || events.length){
+    const fbar=document.createElement('div');
+    fbar.className='histFilter';
+    fbar.setAttribute('role','tablist');
+    const tabs=[['all','全部（'+(runs.length+events.length)+'）'],['runs','预约任务（'+runs.length+'）'],['events','运行事件（'+events.length+'）']];
+    fbar.innerHTML=tabs.map(([k,label])=>`<button type="button" data-f="${k}" aria-pressed="${histFilter===k}">${label}</button>`).join('');
+    fbar.onclick=e=>{
+      const b=e.target.closest('button[data-f]');
+      if(!b || b.dataset.f===histFilter) return;
+      histFilter=b.dataset.f;
+      if(lastHistData) renderHistory(lastHistData);
+    };
+    body.append(fbar);
+  }
+
+  const showRuns=histFilter!=='events';
+  const showEvents=histFilter!=='runs';
+
+  if(!runs.length && !events.length){
+    body.insertAdjacentHTML('beforeend','<div class="histEmpty">所选日期（'+esc(data.day)+'）暂无预约记录或运行事件。</div>');
+    return;
+  }
+
+  if(showRuns){
+    if(!runs.length){
+      body.insertAdjacentHTML('beforeend','<div class="histEmpty">所选日期暂无预约任务记录。</div>');
+    } else {
+      const wrap=document.createElement('div');
+      wrap.className='histRuns';
+      for(const run of runs){
+        const unit=document.createElement('article');
+        unit.className='histRunCard';
+        const rows=run.rows || [];
+        const okCount=rows.filter(r=>r.status==='confirmed').length;
+        const failCount=rows.filter(r=>r.status==='failed').length;
+        const pendCount=rows.filter(r=>r.status==='pending'||r.status==='unknown'||r.status==='unmatched').length;
+        const statusText=run.cancelled?'已取消':run.source==='自由组合'?'已确认 '+okCount+' / '+run.target.length:run.filled?'两小时整场已确认':run.source==='单账号预约'?(mapLabels[rows[0]?.status]||'未执行'):run.target.length?'未凑齐整场':rows.length+' 张凭证';
+        const statusCls=run.cancelled?'':(run.filled || (okCount>0 && okCount===rows.length && !failCount))?'ok':failCount?'fail':'warn';
+        const srcCls=srcClassMap[run.source] || '';
+        const countsHtml=`<div class="runCounts">`+
+          (okCount?`<span class="cOk">确认 ${okCount}</span>`:'')+
+          (failCount?`<span class="cFail">失败 ${failCount}</span>`:'')+
+          (pendCount?`<span class="cWarn">待核 ${pendCount}</span>`:'')+
+          `<span>共 ${rows.length} 格</span></div>`;
+        unit.innerHTML=`<div class="histRunHead">
+            <div class="histRunLeft"><span class="srcTag ${srcCls}">${esc(run.source)}</span>${run.stamp?'<span class="runClock">'+fmtTime(run.stamp)+'</span>':''}</div>
+            <div class="histRunRight">${countsHtml}<span class="runStatus ${statusCls}">${esc(statusText)}</span></div>
+          </div>
+          <div class="archiveMap"></div>
+          <details><summary>订单明细（${rows.length} 条）</summary><div class="historyTable">
+          <table class="jobTable"><thead><tr><th>账号</th><th>格子</th><th>时段</th><th>状态</th><th>订单号</th><th>操作</th></tr></thead>
+          <tbody>${rows.map((r,i)=>`<tr><td>账号 ${r.i}</td><td>${esc(r.field)}</td><td>${esc(r.begin)}–${esc(r.end)}</td>
+            <td><span class="stPill st-${esc(r.status||'unknown')}">${esc(r.note || mapLabels[r.status] || '未知')}</span></td>
+            <td><span class="billCode">${esc(r.bill || (r.oid ? String(r.oid).slice(0,12)+'…' : '—'))}</span></td>
+            <td><button class="archiveRow" data-index="${i}">查看记录</button></td></tr>`).join('')}</tbody></table>
+          </div></details>`;
+        const map=unit.querySelector('.archiveMap');
+        map.dataset.day=data.day;
+        bindMap(map,rows,run.target,false,true);
+        unit.querySelectorAll('.archiveRow').forEach(btn=>btn.onclick=()=>showLocalRow(rows[Number(btn.dataset.index)],data.day));
+        wrap.append(unit);
+      }
+      body.append(wrap);
+    }
+  }
+
+  if(showEvents && events.length){
+    const evCard=document.createElement('details');
+    evCard.className='histEventsCard';
+    evCard.open=true;
+    evCard.innerHTML=`<summary>当日运行事件（${events.length} 条）</summary>
+      <ul class="eventTimeline">${events.map(e=>{
+        const k=e.kind || 'network';
+        return `<li class="ev-${esc(k)}"><span class="evTime">${fmtTime(e.stamp)}</span><span class="evKind k-${esc(k)}">${esc(evKindLabel[k] || k)}</span>${e.num?'<span class="evAcct">账号 '+e.num+'</span>':''}<span>${esc(e.label)}</span></li>`;
+      }).join('')}</ul>`;
+    body.append(evCard);
+  } else if(showEvents && histFilter==='events'){
+    body.insertAdjacentHTML('beforeend','<div class="histEmpty">所选日期暂无运行事件。</div>');
+  }
+}
+$('historyDate').onchange=()=>loadHistory();
+$('historyDays').onchange=()=>{if($('historyDays').value) loadHistory($('historyDays').value);};
+$('historyPrev').onclick=()=>loadHistory(shiftDay($('historyDate').value || dateHere(), -1));
+$('historyNext').onclick=()=>loadHistory(shiftDay($('historyDate').value || dateHere(), 1));
+$('historyToday').onclick=()=>loadHistory(dateHere());
+$('historyRefresh').onclick=()=>loadHistory();
+
+/* ---------- 轮询 ---------- */
+async function poll(){
+  try {
+    const r = await fetch('/api/state', {cache: 'no-store'});
+    S = await r.json();
+    srvOffset = S.server_epoch - S.local_epoch;
+    onState();
+  } catch(e) {
+    $('pill').className = 'pill warn';
+    $('pill').textContent = '连接失败';
+    $('healthTime').textContent = '服务未响应';
+    $('checks').replaceChildren();
+    $('healthNotice').textContent = '正在重新连接，暂时请勿重复提交。';
+  }
+  setTimeout(poll, 700);
+}
+
+function renderHealth(){
+  const h = S.health;
+  renderCampusNet();
+  if (!h) {
+    $('healthTime').textContent = '等待新版服务启动';
+    return;
+  }
+  const clock = t => t ? new Date(t * 1000).toLocaleTimeString('zh-CN', {hour12:false}) : '未检查';
+  const fields = [
+    ['后台服务', h.supervised ? '监控中 · 重启 ' + h.restarts + ' 次' : '未受监控', h.supervised],
+    ['调度器', h.ok ? '运行中' : '心跳超时', h.ok],
+    ['开机脚本', h.boot ? '已安装' : '未安装', h.boot],
+    ['校园网与场馆', h.network == null ? '未检查' : (h.net_reason || (h.network ? '可达' : '不可达')) + ' · ' + clock(h.net_time), h.network],
+    ['上次登录核验', clock(h.verified), null],
+    ['服务器校时', h.sync ? (S.offset >= 0 ? '+' : '') + S.offset.toFixed(2) + ' 秒' : '未校准', h.sync ? true : null],
+    ['最近保存进度', h.saved ? clock(h.saved) : '暂无记录', null]
+  ];
+  $('healthTime').textContent = '服务启动于 ' + clock(h.started);
+  $('checks').innerHTML = fields.map(([name,value,ok]) =>
+    `<div>${esc(name)}<b class="${ok == null ? '' : ok ? 'good' : 'attention'}">${esc(value)}</b></div>`).join('');
+  $('healthNotice').textContent = h.notice || (h.resuming ? '正在核对中断前的订单，已提交的账号不会重复下单。' : '');
+}
+
+function onState(){
+  scheduleHistory();
+  renderHealth();
+  // pill
+  const ok = S.accounts.filter(a => a.logged).length;
+  const pill = $('pill');
+  if (S.login.running){ pill.className = 'pill warn'; pill.textContent = '正在登录 ' + S.accounts.length + ' 个账号…'; }
+  else if (ok === S.accounts.length && ok > 0){ pill.className = 'pill ok'; pill.textContent = '已登录 ' + ok + ' / ' + S.accounts.length; }
+  else { pill.className = 'pill warn'; pill.textContent = '已登录 ' + ok + ' / ' + S.accounts.length; }
+
+  // 登录完成后自动加载今日凭证
+  const allLogged = S.accounts.length > 0 && S.accounts.every(a => a.logged);
+  if (S.login.running){vouchersAfterLogin = false;lastJobDoneSig='';}
+  else if (allLogged && !vouchersAfterLogin && new Date().getHours()>=6) { vouchersAfterLogin = true; loadVouchers(true); }
+
+  // 账号
+  if (!accBuilt || (!accDirty && (S.accounts.length !== $('accList').children.length ||
+      S.accounts.some((a, i) => $('accList').children[i].querySelector('.accUser').value !== a.user)))) buildAccounts();
+  updateAccDots();
+  $('accStatus').textContent = S.login.running ? '登录中…' : (S.accounts.length + ' 个账号');
+  $('loginLogs').textContent = (S.login.logs || []).join('\n');
+
+  // 自动预约计划状态
+  if (!planBuilt && S.accounts) initPlanUI();
+  updatePlanState();
+
+  // 自动拉取场地
+  ensureChecks();
+  maybeAutoFetch();
+
+  // 表格
+  updateAccounts();
+  const key = S.grid ? S.grid.fetched_epoch : null;
+  if (key !== gridKey){
+    if(key && !S.grid_invalid){
+      gridError=false;
+      $('gridHint').textContent='';
+    }
+    if(sel.start!==null){
+      const next=S.grid?.rows.findIndex(r=>r.begin===sel.begin && r.end===sel.end)??-1;
+      if(next<0 || !S.grid.courts.includes(sel.court)) sel={court:null,start:null};
+      else sel.start=next;
+    }
+    const retained=picks.filter(it=>S.grid?.rows.some(row=>row.begin===it.BeginTime &&
+      (row.cells[slotParts(it.FieldName)?.[0]]||[]).some(c=>c.avail && sameCell(c,it))));
+    if(retained.length!==picks.length){
+      picks=retained;
+      manualChoice=true; updateAccounts();
+      $('gridHint').textContent='已移除失效格子，其他配对已保留，请为未配对账号重选格子。';
+    }
+  }
+  if (key !== gridKey){ gridKey = key; renderGrid(); }
+  renderSel();
+  renderJob();
+  if (!S.login.running && S.job.state === 'done' && S.job.results && S.job.results.length){
+    const sig = JSON.stringify(S.job.results.map(r=>[r.i,r.ts,r.oid,r.status]));
+    if (sig !== lastJobDoneSig){ if(lastJobDoneSig || !allLogged) loadVouchers(true); lastJobDoneSig = sig; }
+  }
+}
+
+function gridUsable(){
+  if(!S?.grid || S.grid_invalid || gridFetching || gridError) return false;
+  const stamp=S.grid.fetched_epoch;
+  return stamp>=todayAt(0,0) && srvNow()-stamp<300;
+}
+function maybeAutoFetch(){
+  const now=srvNow(), last=S.grid?.fetched_epoch || 0;
+  const interval=Number($('gridInterval').value);
+  const age=Math.max(0,Math.floor(now-last));
+  $('gridStatus').textContent=gridFetching?'刷新中…':last?
+    '更新于 '+fmtTime(last)+' · '+(age<60?age+' 秒前':Math.floor(age/60)+' 分钟前')+
+    (!gridUsable()?' · 请刷新':''):'尚未获取余位';
+  $('btnGrid').disabled=gridFetching || comboBusy || S.login.running || ['running','waiting'].includes(S.job.state);
+  if($('btnGrid').disabled || document.hidden || !S.accounts.some(a=>a.logged) || now<todayAt(7,0,2)) return;
+  const opening=now<todayAt(7,0,55);
+  const initial=last<todayAt(7,0,2);
+  if(now-lastAutoTry<(gridError?60:opening?3:initial?10:interval || 60)) return;
+  if(initial || (opening && !totalFree() && age>=3) || (interval && age>=interval)) fetchGrid(true);
+}
+$('gridInterval').onchange=()=>{
+  localStorage.setItem('cgyy_grid_interval',$('gridInterval').value);
+  if(S) maybeAutoFetch();
+};
+async function fetchGrid(auto){
+  if(gridFetching || !S || comboBusy) return;
+  const previous=S.grid?.fetched_epoch;
+  gridFetching=true;lastAutoTry=srvNow();
+  $('btnGrid').disabled=true;
+  renderSel();
+  try{
+    const r=await fetch('/api/grid',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const j=await r.json();
+    if(!j.ok) throw Error();
+    gridError=false;
+    $('gridHint').textContent='';
+    await pollNow();
+  } catch(e){
+    if(!S.grid || S.grid_invalid || S.grid.fetched_epoch===previous){
+      gridError=true;
+      $('gridHint').textContent='场地刷新失败，旧余位仅供参考，请检查网络后刷新。';
+    }
+  } finally{
+    gridFetching=false;
+    if(gridError) lastAutoTry=srvNow();
+    renderSel();
+  }
+}
+
+function minuteOf(t){
+  const m=/^(\d{1,2}):([0-5]\d)(?::00)?$/.exec(t);
+  return m && +m[1]<24?60*Number(m[1])+Number(m[2]):NaN;
+}
+function consecutive(a,b){
+  if(!a || !b) return false;
+  const end=minuteOf(a.end);
+  return end===minuteOf(b.begin) && end-minuteOf(a.begin)===60 && minuteOf(b.end)-end===60;
+}
+
+/* ---------- 账号 ---------- */
+function readAccFromDom(){
+  return Array.from(document.querySelectorAll('#accList .accRow'), row => {
+    const user = row.querySelector('.accUser').value.trim();
+    const pw = row.querySelector('.accPw').value.trim();
+    return pw ? {user, pw} : {user};
+  });
+}
+function buildAccounts(){
+  $('accList').replaceChildren();
+  S.accounts.forEach(a => addAccountRow(a.user));
+  accBuilt = true;
+}
+function addAccountRow(user){
+  const row = document.createElement('div');
+  row.className = 'accRow';
+  row.innerHTML = `
+    <span class="idx">账号 ${$('accList').children.length + 1}</span>
+    <input class="accUser" placeholder="学号" autocomplete="off">
+    <input class="accPw" type="password" autocomplete="new-password" placeholder="${user ? '留空保留原密码' : '请输入密码'}">
+    <span class="dot" title="登录状态"></span>
+    <button class="del">删除</button>`;
+  row.querySelector('.accUser').value = user;
+  row.querySelector('.del').onclick = () => {
+    row.remove();
+    accDirty = true;
+    document.querySelectorAll('#accList .idx').forEach((el, i) => el.textContent = '账号 ' + (i + 1));
+  };
+  $('accList').appendChild(row);
+}
+function updateAccDots(){
+  document.querySelectorAll('#accList .accRow').forEach(row => {
+    const user = row.querySelector('.accUser').value.trim();
+    const a = S.accounts.find(item => item.user === user);
+    const d = row.querySelector('.dot');
+    d.className = 'dot ' + (a && a.logged ? 'ok' : 'bad');
+    d.title = a && a.logged ? '已登录' : (S.login.running ? '登录中…' : '未登录');
+  });
+  const bar = $('accLampBar');
+  if (bar) {
+    if (!S.accounts.length) {
+      bar.innerHTML = '<span class="muted">暂未配置账号，请展开下方添加。</span>';
+      if ($('accEditor')) $('accEditor').open = true;
+    } else {
+      bar.innerHTML = S.accounts.map((a, i) => {
+        const cls = a.logged ? 'ok' : 'bad';
+        const stateText = a.logged ? '在线' : (S.login.running ? '登录中' : '未登');
+        return `<div class="accLamp ${cls}" title="${esc('账号 '+(i+1)+' ('+a.user+') · '+stateText)}"><span class="dot ${cls}" aria-hidden="true"></span><span>账号 ${i+1}</span><small>${stateText}</small></div>`;
+      }).join('');
+    }
+  }
+}
+$('btnAdd').onclick = () => {
+  addAccountRow('');
+  accDirty = true;
+};
+$('accList').addEventListener('input', () => { accDirty = true; });
+$('btnSave').onclick = async () => {
+  const rows = readAccFromDom();
+  $('btnSave').disabled = true;
+  try {
+    const r = await fetch('/api/accounts', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({accounts: rows})});
+    const j = await r.json();
+    if (!j.ok){ alert(j.msg); return; }
+    document.querySelectorAll('#accList .accPw').forEach(input => input.value = '');
+    accDirty = false; accBuilt = false;
+    $('accStatus').textContent = j.msg;
+    await pollNow();
+  } catch(e){ alert('无法确认保存结果，请检查服务连接'); }
+  finally { $('btnSave').disabled = false; }
+};
+$('btnLogin').onclick = () => fetch('/api/login', {method: 'POST', body: '{}'}).then(() => pollNow());
+
+/* ---------- 场地表格 ---------- */
+let comboMode=true, planMode=false, comboBusy=false, accountKey='', rosterKey='', pickedUsers=[], picks=[], availableUsers=[];
+let bookedToday=new Set(), voucherDay='', manualChoice=false;
+function setMode(mode){
+  if(!S || comboBusy) return;
+  const target = typeof mode === 'boolean' ? (mode ? 'combo' : 'batch') : mode;
+  comboMode = (target === 'combo');
+  planMode = (target === 'plan');
+  sel={court:null,start:null};
+  for(const [id,active] of [['comboMode',target==='combo'],['batchMode',target==='batch'],['planMode',target==='plan']]){
+    $(id).classList.toggle('primary',active);
+    $(id).setAttribute('aria-pressed',String(active));
+  }
+  $('liveBookingArea').hidden = planMode;
+  $('planWorkspace').hidden = !planMode;
+  $('gridHeaderTools').style.display = planMode ? 'none' : '';
+  $('accountState').style.display = planMode ? 'none' : '';
+  $('checkAccounts').style.display = planMode ? 'none' : '';
+  $('comboOptions').hidden = !comboMode;
+  $('selPanel').inert = false;
+  document.querySelectorAll('.bookRow label').forEach(el=>el.style.display=comboMode?'none':'');
+  updatePlanBanner();
+  if(planMode){
+    if(!planBuilt) initPlanUI();
+    renderPlanGrid();
+  } else {
+    renderGrid(); renderSel();
+  }
+}
+$('comboMode').onclick=()=>setMode('combo');
+$('batchMode').onclick=()=>setMode('batch');
+$('planMode').onclick=()=>setMode('plan');
+$('btnOpenPlanFromBanner').onclick=()=>setMode('plan');
+if($('navPlan')) $('navPlan').onclick=()=>{ if(S) setMode('plan'); };
+
+let checks=[], checkedAt=0, checkKey='', checking=false, nextCheck=0, checkSerial=0;
+function ensureChecks(force=false){
+  const busy=S.login.running || ['running','waiting'].includes(S.job.state);
+  const key=JSON.stringify([dateHere(),S.accounts.slice(0,8),S.order_revision,busy]);
+  if(key!==checkKey){
+    checkKey=key; checks=[]; checkedAt=0; checking=false; ++checkSerial; nextCheck=0;
+  }
+  const anyLogged=S.accounts.slice(0,8).some(a=>a.logged);
+  if(!busy && anyLogged && !checking && !document.hidden && (force || srvNow()>=nextCheck)){
+    checking=true;
+    const serial=++checkSerial;
+    fetch('/api/availability'+(force?'?force=1':''),{cache:'no-store'}).then(r=>r.json()).then(j=>{
+      if(serial!==checkSerial) return;
+      if(!j.ok || !Array.isArray(j.statuses) || j.statuses.length!==Math.min(S.accounts.length,8)) throw Error();
+      checks=j.statuses; checkedAt=j.checked_at;
+      nextCheck=srvNow()+(checks.includes('unknown')?120:300);
+    }).catch(()=>{
+      if(serial===checkSerial){checks=[]; checkedAt=0; nextCheck=srvNow()+120;}
+    }).finally(()=>{
+      if(serial===checkSerial){checking=false; updateAccounts(); renderSel();}
+    });
+  }
+  $('checkAccounts').disabled=checking || busy || !anyLogged;
+  const count=checks.filter(x=>x==='unknown').length;
+  $('accountState').textContent=busy?'登录或预约完成后核验':!anyLogged?'请先登录':checking?'正在核验今日订单…':
+    checkedAt?'核验于 '+fmtTime(checkedAt)+(count?' · '+count+' 个账号待核验':''):'未能核验，暂不可选';
+}
+$('checkAccounts').onclick=()=>{if(S){ensureChecks(true);renderSel();}};
+
+function alignPairs(){
+  const current=new Set(picks.map(cellId));
+  for(const [id,i] of bindings){
+    if(!current.has(id) || !pickedUsers.includes(i)) bindings.delete(id);
+  }
+  const assigned=new Set(bindings.values());
+  const spare=pickedUsers.filter(i=>!assigned.has(i));
+  for(const item of picks){
+    const id=cellId(item);
+    if(!bindings.has(id) && spare.length) bindings.set(id,spare.shift());
+  }
+}
+function cellId(item){
+  return JSON.stringify([item.FieldName,item.BeginTime,item.EndTime]);
+}
+const bindings=new Map();
+function updateAccounts(){
+  const rows=S.job_day && S.job_day!==dateHere()?[]:(S.job.results||[]);
+  const roster=JSON.stringify([dateHere(),S.accounts.slice(0,8).map(a=>a.user)]);
+  if(roster!==rosterKey){
+    rosterKey=roster; pickedUsers=[]; picks=[]; bindings.clear(); manualChoice=false;
+  }
+  const options=S.accounts.slice(0,8).map((a,k)=>{
+    const row=rows.find(r=>r.acct===a.user);
+    const known=checks[k];
+    const prior=['confirmed','pending','unknown'].includes(row?.status)?row.status:null;
+    const status=!a.logged?'offline':known==='confirmed'?'confirmed':prior ||
+      (known==='available' && voucherDay===dateHere() && bookedToday.has(a.user)?'confirmed':known);
+    const disabled=status!=='available';
+    const note=({offline:'未登录',pending:'待确认',confirmed:'已确认',unknown:'待核验',available:'可选'})[status] ||
+      (checking?'核验中':'待核验');
+    return {i:k+1,user:a.user,disabled,note};
+  });
+  availableUsers=options.filter(o=>!o.disabled).map(o=>o.i);
+  if(!checking) pickedUsers=pickedUsers.filter(i=>availableUsers.includes(i));
+  if(!manualChoice && !S.login.running && availableUsers.length===1 && !pickedUsers.length)
+    pickedUsers=availableUsers.slice();
+  alignPairs();
+  const positions=picks.map(it=>bindings.get(cellId(it)));
+  const key=JSON.stringify([options,pickedUsers,positions]);
+  if(accountKey===key) return;
+  accountKey=key;
+  $('comboAccounts').innerHTML=options.map(o=>{
+    const chosen=pickedUsers.includes(o.i), pos=positions.indexOf(o.i);
+    const note=pos>=0?'第 '+(pos+1)+' 格':chosen?'待配对':o.note;
+    return `<button data-i="${o.i}" aria-pressed="${chosen}" ${o.disabled?'disabled':''}>
+      账号 ${o.i}${chosen?' ✓':''}<small>尾号 ${esc(o.user.slice(-4))} · ${note}</small></button>`;
+  }).join('');
+  $('allAvailable').disabled=!availableUsers.length;
+  $('comboCount').textContent=`已选 ${pickedUsers.length} 个账号 · ${picks.length} 个格子`;
+}
+function updateChoice(){
+  manualChoice=true;
+  updateAccounts(); renderGrid(); renderSel();
+}
+$('comboAccounts').onclick=e=>{
+  const btn=e.target.closest('[data-i]');
+  if(!btn || btn.disabled || comboBusy) return;
+  const i=Number(btn.dataset.i);
+  if(pickedUsers.includes(i)) pickedUsers=pickedUsers.filter(n=>n!==i);
+  else pickedUsers.push(i);
+  updateChoice();
+};
+$('allAvailable').onclick=()=>{pickedUsers=availableUsers.slice();updateChoice();};
+$('clearChoices').onclick=()=>{pickedUsers=[];picks=[];sel={court:null,start:null};updateChoice();};
+function shuffle(values){
+  const copy=values.slice();
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+$('randomUsers').onclick=()=>{
+  if(!picks.length || picks.length>availableUsers.length || pickedUsers.length>picks.length) return;
+  const pool=availableUsers.filter(i=>!pickedUsers.includes(i));
+  const before=picks.map(it=>bindings.get(cellId(it)));
+  const next=shuffle([...pickedUsers,...shuffle(pool).slice(0,picks.length-pickedUsers.length)]);
+  if(next.length>1 && next.every((v,k)=>before[k]===v)) next.push(next.shift());
+  bindings.clear(); pickedUsers=next;
+  updateChoice();
+};
+function sameCell(a,b){
+  return a.FieldName===b.FieldName && a.BeginTime===b.BeginTime && a.EndTime===b.EndTime;
+}
+function togglePick(item,addOnly=false){
+  const k=picks.findIndex(x=>sameCell(x,item));
+  if(k>=0){if(!addOnly)picks.splice(k,1);}
+  else if(picks.length<8) picks.push(item);
+  else alert('最多可选 8 个格子，请先移除一个。');
+}
+function selectCells(court,index,field){
+  if(comboBusy || !S.grid || index<0) return;
+  const options=(S.grid.rows[index].cells[court]||[]).filter(x=>x.avail);
+  sel={court,start:index,begin:S.grid.rows[index].begin,end:S.grid.rows[index].end};
+  const automatic=field?options.find(x=>x.FieldName===field):options.length===1?options[0]:null;
+  if(automatic) togglePick(automatic,true);
+  updateAccounts();
+  renderGrid(); renderSel();
+}
+function chooseMissing(r){
+  if(!S || comboBusy) return;
+  setMode(true);
+  if(r.i && !availableUsers.includes(r.i)){alert('该账号暂不可选，请检查登录和预约状态。');return;}
+  const court=slotParts(r.field)?.[0];
+  const index=S.grid?.rows.findIndex(row=>row.begin===r.begin && row.end===r.end)??-1;
+  if(!court || index<0){alert('未找到这个时段，请先刷新场地。');return;}
+  selectCells(court,index,r.field);
+  const pos=picks.findIndex(x=>x.FieldName===r.field && x.BeginTime===r.begin);
+  if(pos<0) alert('所选格子暂不可约，请选择其他空格。');
+  else if(r.i) assignAt(pos,r.i);
+  $('selPanel').scrollIntoView({block:'center'});
+}
+function assignAt(pos,i){
+  if(!picks[pos] || !availableUsers.includes(i)) return;
+  const id=cellId(picks[pos]), current=bindings.get(id);
+  const source=picks.find(x=>bindings.get(cellId(x))===i);
+  if(source){
+    if(current) bindings.set(cellId(source),current);
+    else bindings.delete(cellId(source));
+  }else if(!pickedUsers.includes(i)){
+    if(current) pickedUsers[pickedUsers.indexOf(current)]=i;
+    else pickedUsers.push(i);
+  }
+  bindings.set(id,i);
+  updateChoice();
+}
+function renderCombo(){
+  const row=S.grid?.rows[sel.start], panel=$('selPanel'), btn=$('btnBook');
+  const cells=(row?.cells[sel.court]||[]).filter(x=>x.avail);
+  const busy=comboBusy || S.login.running || ['waiting','running'].includes(S.job.state);
+  const ready=gridUsable() && !checking && picks.length && picks.length===pickedUsers.length &&
+    picks.every(it=>availableUsers.includes(bindings.get(cellId(it))));
+  btn.disabled=!ready || busy || !!S.health?.blocked;
+  btn.textContent=comboBusy?'正在核对…':ready?`核对并预约 ${picks.length} 格`:'请选择相同数量的账号和格子';
+  $('comboCount').textContent=`已选 ${pickedUsers.length} 个账号 · ${picks.length} 个格子`;
+  $('randomUsers').disabled=busy || !picks.length || picks.length>availableUsers.length || pickedUsers.length>picks.length;
+  $('randomUsers').textContent=pickedUsers.length<picks.length?'随机补齐并分配':'随机分配';
+  $('gap').parentElement.style.display=picks.length>1?'':'none';
+  $('comboOptions').inert=comboBusy;
+  panel.inert=comboBusy;
+  const title=row?`${sel.court} 号场 · ${row.begin}–${row.end}`:'点表格选择场地和时段，可跨场地、跨时段';
+  const hint=!availableUsers.length?'暂无可选账号，请检查登录和订单状态。':
+    picks.length>availableUsers.length?'所选格子多于可用账号，请移除多余格子或检查登录状态。':
+    !row?'数字是该时段的空格数。只有一个空格时会自动加入。':
+    !cells.length?'当前时段没有空格。':'可多选，再点一次取消。也可继续点上表其他时段。';
+  const lines=picks.map((it,k)=>{
+    const selected=bindings.get(cellId(it));
+    const opts=availableUsers.map(i=>`<option value="${i}" ${i===selected?'selected':''}
+      >账号 ${i} · ${esc(S.accounts[i-1].user.slice(-4))}</option>`).join('');
+    return `<div class="pair"><b>${esc(it.FieldName)}</b><span>${esc(it.BeginTime)}–${esc(it.EndTime)}</span>
+      <select data-pos="${k}" aria-label="第 ${k+1} 格账号">
+      ${selected?'':'<option value="" disabled selected>待分配</option>'}${opts}</select>
+      <button data-remove="${k}">移除</button></div>`;
+  }).join('');
+  const html=`<div class="selBox"><div class="title">${esc(title)}</div>
+    <div class="muted">${hint}</div>${cells.length?'<div class="row">'+cells.map(it=>{
+      const chosen=picks.some(p=>sameCell(p,it));
+      return `<button data-field="${esc(it.FieldName)}" class="${chosen?'primary':''}" aria-pressed="${chosen}">${esc(it.FieldName)}${chosen?' ✓':''}</button>`;
+    }).join('')+'</div>':''}</div>
+    ${lines?'<div id="pairList">'+lines+'</div><div class="mapHelp">按列表顺序逐个核对和提交。可在下拉框里调换账号，遇到冲突只跳过对应格子。</div>':''}`;
+  if(panel.comboHTML!==html) panel.innerHTML=html;
+  panel.comboHTML=html;
+}
+$('selPanel').onclick=e=>{
+  if(!comboMode || comboBusy) return;
+  const b=e.target.closest('button');
+  if(!b) return;
+  if(b.dataset.field){
+    const item=S.grid.rows[sel.start].cells[sel.court].find(x=>x.avail && x.FieldName===b.dataset.field);
+    if(item) togglePick(item);
+  }else if(b.dataset.remove!==undefined) picks.splice(Number(b.dataset.remove),1);
+  updateAccounts(); renderGrid(); renderSel();
+};
+$('selPanel').onchange=e=>{
+  if(comboMode && e.target.matches('select[data-pos]')) assignAt(Number(e.target.dataset.pos),Number(e.target.value));
+};
+async function bookCombo(){
+  if(comboBusy || $('btnBook').disabled || !gridUsable()) return;
+  const gap=picks.length===1?1:Number($('gap').value);
+  if(!Number.isInteger(gap) || gap<1 || gap>300){alert('换号间隔应为 1 至 300 秒。');return;}
+  const assign=picks.map((it,k)=>{
+    const i=bindings.get(cellId(it));
+    return {i,user:S.accounts[i-1].user,field:it.FieldName,begin:it.BeginTime,end:it.EndTime};
+  });
+  const lines=assign.map(r=>`账号 ${r.i}（${r.user.slice(-4)}） → ${r.field} · ${r.begin}–${r.end}`);
+  const when=assign.length>1?`换号间隔 ${gap} 秒。遇到冲突只跳过该项。`:'';
+  if(!confirm(`确认今天的 ${assign.length} 个预约？\n${lines.join('\n')}\n核对后立即提交并确认 0 元支付，不自动换格。${when}`)) return;
+  if(!gridUsable()){alert('余位已过期，请刷新后重新确认。');return;}
+  comboBusy=true;renderSel();
+  try{
+    const r=await fetch('/api/book-combo',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({assign,gap,fetched_epoch:S.grid.fetched_epoch})});
+    const reply=await r.json();
+    if(!reply.ok){alert(reply.msg||'未提交，请刷新场地');return;}
+    picks=[];pickedUsers=[];manualChoice=false;sel={court:null,start:null};
+    $('progress').scrollIntoView({block:'start'});
+  }catch(e){alert('未收到任务结果，请先核验订单，勿重复提交。');}
+  finally{comboBusy=false;await pollNow();renderSel();}
+}
+
+function renderGrid(){
+  const t = $('gridTable');
+  if (!S.grid){ t.innerHTML = ''; return; }
+  const {courts, rows} = S.grid;
+  let html = '<tr><th class="timecol">时段</th>' + courts.map(c => `<th>${c}号场</th>`).join('') + '</tr>';
+  rows.forEach((row, ri) => {
+    html += `<tr><td class="timecol">${ri + 1}. ${row.begin}-${row.end}</td>`;
+    courts.forEach(c => {
+      const f = row.free[c] || 0;
+      const count=comboMode?picks.filter(it=>it.BeginTime===row.begin && slotParts(it.FieldName)?.[0]===c).length:0;
+      const cls = count?'picked':f >= 4 ? 'f4' : (f > 0 ? 'fp' : 'f0');
+      const isSel = sel.court === c && (ri === sel.start || (!comboMode && ri === sel.start + 1));
+      const last = !comboMode && ri === rows.length - 1 ? ' last' : '';
+      html += `<td class="cell ${cls}${isSel ? ' sel' : ''}${last}" data-r="${ri}" data-c="${c}">${count?"✓ "+count:f}</td>`;
+    });
+    html += '</tr>';
+  });
+  t.innerHTML = html;
+  t.querySelectorAll('td.cell').forEach(td => {
+    td.onclick = () => {
+      const ri = +td.dataset.r, c = td.dataset.c;
+      if(comboMode){selectCells(c,ri);return;}
+      if (ri === rows.length - 1){ alert('最后一个时段不能作为开始（需要连续两小时）'); return; }
+      if (sel.court === c && sel.start === ri){ sel = {court: null, start: null}; }
+      else sel = {court:c,start:ri,begin:rows[ri].begin,end:rows[ri].end};
+      renderGrid(); renderSel();
+    };
+  });
+}
+
+function renderSel(){
+  if(comboMode){renderCombo();return;}
+  $('selPanel').comboHTML='';
+  const panel = $('selPanel');
+  const btn = $('btnBook');
+  if (!S.grid || sel.court === null || sel.start === null){
+    panel.innerHTML = '<div class="muted">👆 点击表格中的格子：<b>行 = 开始的时段</b>，<b>列 = 场地</b>（会自动选该小时 + 下一个小时，共 2 小时）。</div>';
+    btn.disabled = true;
+    btn.textContent = '开始预约';
+    return;
+  }
+  const {rows} = S.grid;
+  const r0 = rows[sel.start], r1 = rows[sel.start + 1];
+  if (!r0 || !r1){ btn.disabled = true; return; }
+  const f0 = (r0.cells[sel.court] || []).filter(x => x.avail);
+  const f1 = (r1.cells[sel.court] || []).filter(x => x.avail);
+  const adjacent=consecutive(r0,r1);
+  const valid = adjacent && f0.length >= 4 && f1.length >= 4;
+  const acc = S.accounts;
+  let assignHtml = '';
+  if (valid){
+    for (let k = 0; k < 4; k++) assignHtml += `<div>账号${k + 1}（${esc((acc[k] || {}).user || '空')}）→ <b>${esc(f0[k].FieldName)}</b> ${f0[k].BeginTime}-${f0[k].EndTime}</div>`;
+    for (let k = 0; k < 4; k++) assignHtml += `<div>账号${k + 5}（${esc((acc[k + 4] || {}).user || '空')}）→ <b>${esc(f1[k].FieldName)}</b> ${f1[k].BeginTime}-${f1[k].EndTime}</div>`;
+  }
+  panel.innerHTML = `
+    <div class="selBox">
+      <div class="title">羽毛球${sel.court} 号场 · ${r0.begin}-${r0.end} + ${r1.begin}-${r1.end}</div>
+      ${!adjacent?'<div class="warn">两个时段必须连续且各为一小时，请重新选择。</div>':valid ? '' : `<div class="warn">⚠ 该组合不可用：第一小时可约 ${f0.length} 格、第二小时可约 ${f1.length} 格（需要各 4 格），请换一个格子。</div>`}
+      ${valid ? `<div class="assign">${assignHtml}</div>` : ''}
+    </div>`;
+
+  const jobIdle = S.job.state !== 'waiting' && S.job.state !== 'running';
+  const loggedOk = !checking && availableUsers.length===8;
+  btn.disabled = !gridUsable() || !(valid && jobIdle && loggedOk && !S.login.running) || !!(S.health && S.health.blocked);
+  const hm = $('startTime').value || '07:01';
+  const [hh, mm] = hm.split(':').map(Number);
+  const startTs = todayAt(hh || 7, mm || 1, 0);
+  const label = srvNow() < startTs ? `🚀 开始预约（${hm} 自动提交）` : '🚀 立即开始预约';
+  if (!btn.disabled || (valid && jobIdle)){
+    btn.textContent = (loggedOk || !valid) ? label : '需要 8 个可用账号';
+  } else if (valid && !jobIdle){ btn.textContent = '任务进行中…'; }
+}
+
+$('btnGrid').onclick = () => fetchGrid(false);
+$('btnBook').onclick = async () => {
+  if(comboMode) return bookCombo();
+  if (sel.court === null || !gridUsable() || $('btnBook').disabled) return;
+  const gap = parseInt($('gap').value || '30', 10);
+  const st = $('startTime').value || '07:01';
+  $('btnBook').disabled = true;
+  const r = await fetch('/api/book', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({court: sel.court, start: sel.start, fetched_epoch:S.grid.fetched_epoch, gap: gap, start_time: st, allow_other: $('allowOther').checked})});
+  const j = await r.json();
+  if (!j.ok){ alert(j.msg || '启动失败'); }
+  pollNow();
+};
+$('btnCancel').onclick = async () => {
+  if (!confirm('确定取消当前任务？')) return;
+  const response = await fetch('/api/cancel', {method: 'POST', body: '{}'});
+  const result = await response.json();
+  if (!result.ok) alert(result.msg);
+  pollNow();
+};
+$('startTime').onchange = () => { localStorage.setItem('cgyy_start', $('startTime').value); renderSel(); };
+$('gap').onchange = () => { localStorage.setItem('cgyy_gap', $('gap').value); };
+$('allowOther').onchange = () => { localStorage.setItem('cgyy_allowOther', $('allowOther').checked ? '1' : '0'); };
+
+/* ---------- 执行情况 ---------- */
+function renderJob(){
+  const j = S.job;
+  updateJobMap(j);
+  const stEl = $('jobState'), tgt = $('jobTarget'), logs = $('jobLogs'), res = $('jobResults');
+  const cancelBtn = $('btnCancel');
+  const canVerify = j.state === 'done' && j.results.some(r => r.oid || ['unknown','unmatched'].includes(r.status));
+  $('btnVerify').style.display = canVerify ? '' : 'none';
+  $('btnVerify').disabled = S.login.running;
+  $('btnLogin').disabled = S.login.running || ['waiting','running'].includes(j.state);
+  if (j.state === 'idle'){
+    stEl.textContent = '空闲';
+    tgt.textContent = '';
+    logs.textContent = '尚无任务';
+    res.innerHTML = '';
+    cancelBtn.style.display = 'none';
+    return;
+  }
+  if (j.checking_single) stEl.textContent = '正在核对所选账号和格子…';
+  else if (j.recovering) stEl.textContent = '正在恢复任务…';
+  else if (j.state === 'waiting'){
+    const left = Math.max(0, (j.start_ts || 0) - srvNow());
+    stEl.textContent = '等待开始（' + (left > 60 ? Math.ceil(left / 60) + ' 分 ' + Math.ceil(left % 60) + ' 秒' : left.toFixed(0) + ' 秒') + ' 后提交）';
+  } else if (j.state === 'running') stEl.textContent = j.verifying ? '正在核验订单…' : '执行中…';
+  else stEl.textContent = j.summary || '已完成';
+
+  if (j.target){
+    tgt.innerHTML = `目标：<b>${esc(j.target.desc)}</b>` + (j.target.assign ? ' · ' + j.target.assign.map(a => `账号${a[0]}→${esc(a[1])}`).join('，') : '');
+  }
+  if (j.logs && j.logs.length){
+    logs.textContent = j.logs.join('\n');
+    if (j.logs.length !== jobLogLen){ jobLogLen = j.logs.length; logs.scrollTop = logs.scrollHeight; }
+  }
+  cancelBtn.style.display = !j.verifying && (j.state === 'waiting' || j.state === 'running') ? '' : 'none';
+
+  if (j.results && j.results.length){
+    const labels = {confirmed:'已确认预约', pending:'已下单待确认', failed:'预约失败', unknown:'状态未知', unmatched:'未查到匹配订单'};
+    const colors = {confirmed:'ok', pending:'pending', failed:'fail', unknown:'unknown', unmatched:'pending'};
+    res.innerHTML = '<table class="jobTable"><tr><th>账号</th><th>学号</th><th>格子</th><th>时段</th><th>结果</th><th>凭证</th></tr>' +
+      j.results.map(r => `<tr><td>账号${r.i}</td><td>${esc(r.acct)}</td><td>${esc(r.field)}</td><td>${esc(r.begin)}-${esc(r.end)}</td>
+        <td class="${colors[r.status] || 'unknown'}">${labels[r.status] || '状态未知'}<br>${esc(r.msg || '')}${r.oid ? '<br>' + esc(r.oid) : ''}</td>
+        <td>${r.oid ? `<button onclick="showVoucher(this)" data-oid="${esc(r.oid)}" data-acct="${esc(r.acct)}">${r.ok ? '查看凭证' : '查看订单'}</button>` : ''}</td></tr>`).join('') + '</table>';
+  } else res.innerHTML = '';
+}
+
+let campusDirty = false;
+['campusUser', 'campusPw', 'campusIsp', 'campusAuto'].forEach(id => {
+  const el = $(id);
+  if (el) el.addEventListener('input', () => { campusDirty = true; });
+  if (el) el.addEventListener('change', () => { campusDirty = true; });
+});
+
+function renderCampusNet(){
+  const cn = S && S.campus_net;
+  const topBtn = $('btnCampusLogin');
+  if (!cn) {
+    if (topBtn) topBtn.style.display = 'none';
+    return;
+  }
+  if (topBtn) {
+    topBtn.style.display = '';
+    topBtn.disabled = !!cn.running || !cn.configured;
+    topBtn.textContent = cn.running ? '认证中…' : '登录校园网';
+  }
+  const summary = !cn.configured ? '未配置' : (cn.auto_login ? '已开启自动认证' : '已配置（手动）');
+  $('campusSummary').textContent = summary + (cn.auth_blocked ? ' · 密码需修正' : '');
+  if (!campusDirty) {
+    $('campusUser').value = cn.user || '';
+    const ispSel = $('campusIsp');
+    const ispVal = cn.isp ?? '@inside';
+    if (ispVal && ![...ispSel.options].some(o => o.value === ispVal)) {
+      const opt = document.createElement('option');
+      opt.value = ispVal; opt.textContent = '自定义（' + ispVal + '）';
+      ispSel.appendChild(opt);
+    }
+    ispSel.value = ispVal;
+    $('campusAuto').checked = !!cn.auto_login;
+  }
+  $('btnCampusLogin2').disabled = !!cn.running || !cn.configured;
+  $('campusLogs').textContent = (cn.logs && cn.logs.length) ? cn.logs.join('\n') : '暂无校园网认证日志';
+}
+
+async function doCampusLogin(){
+  $('btnCampusLogin').disabled = true;
+  $('btnCampusLogin2').disabled = true;
+  $('campusMsg').textContent = '正在尝试认证校园网…';
+  try {
+    const r = await fetch('/api/campus-net/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    const j = await r.json();
+    $('campusMsg').textContent = j.msg || (j.ok ? '认证成功' : '认证失败');
+    await pollNow();
+  } catch(e){ $('campusMsg').textContent = '认证请求失败，请检查本地服务'; }
+  finally { renderCampusNet(); }
+}
+
+$('btnCampusLogin').onclick = doCampusLogin;
+$('btnCampusLogin2').onclick = doCampusLogin;
+
+$('btnCampusSave').onclick = async () => {
+  $('btnCampusSave').disabled = true;
+  $('campusMsg').textContent = '正在保存…';
+  try {
+    const payload = {
+      user: $('campusUser').value.trim(),
+      pw: $('campusPw').value.trim(),
+      isp: $('campusIsp').value,
+      auto_login: $('campusAuto').checked,
+    };
+    const r = await fetch('/api/campus-net/config', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+    });
+    const j = await r.json();
+    $('campusMsg').textContent = j.msg || (j.ok ? '已保存' : '保存失败');
+    if (j.ok) { $('campusPw').value = ''; campusDirty = false; await pollNow(); }
+  } catch(e){ $('campusMsg').textContent = '保存请求失败'; }
+  finally { $('btnCampusSave').disabled = false; }
+};
+
+$('btnCampusProbe').onclick = async () => {
+  $('btnCampusProbe').disabled = true;
+  $('campusMsg').textContent = '正在探测认证网关…';
+  try {
+    const r = await fetch('/api/campus-net/probe', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    const j = await r.json();
+    if (!j.ok) { $('campusMsg').textContent = j.msg || '探测失败'; return; }
+    const p = j.probe || {};
+    const modes = (p.detected_modes && p.detected_modes.length) ? p.detected_modes.join(',') : '默认(auto)';
+    const dr = p.chkstatus && p.chkstatus.online === true ? '在线' : (p.chkstatus && p.chkstatus.online === false ? '未认证' : '未知');
+    const opts = (p.isp_options && p.isp_options.length) ? ' · 页面选项 ' + p.isp_options.map(o => o.value || '无后缀').join('/') : '';
+    $('campusMsg').textContent = `网关 ${p.portal_host}:${p.portal_port} · 本机IP ${p.wlan_user_ip || '-'} · Dr.COM ${dr} · 模式 ${modes}${opts} · 场馆${p.venue_ready ? '可达' : '不可达'}`;
+  } catch(e){ $('campusMsg').textContent = '探测请求失败'; }
+  finally { $('btnCampusProbe').disabled = false; }
+};
+
+$('btnNet').onclick = async () => {
+  $('btnNet').disabled = true;
+  try {
+    const r = await fetch('/api/netcheck', {cache:'no-store'});
+    if (!r.ok) throw new Error();
+    await pollNow();
+  } catch(e){ alert('检测请求失败，请检查平板本地服务'); }
+  finally { $('btnNet').disabled = false; }
+};
+
+$('btnVerify').onclick = async () => {
+  $('btnVerify').disabled = true;
+  try {
+    const r = await fetch('/api/verify', {method:'POST', body:'{}'});
+    const j = await r.json();
+    if (!j.ok) alert(j.msg);
+    await pollNow();
+  } catch(e){ alert('核验请求失败，请检查服务连接'); }
+  finally { $('btnVerify').disabled = false; }
+};
+
+/* ---------- 凭证弹窗 ---------- */
+async function showVoucher(btn){
+  const oid = btn.dataset.oid, acct = btn.dataset.acct;
+  const body = $('modalBody');
+  body.innerHTML = '<div class="vHead">场地订单详情</div><div class="muted" style="text-align:center;padding:20px">正在加载凭证…</div>';
+  $('modal').classList.add('show');
+  try {
+    const r = await fetch('/api/voucher?oid=' + encodeURIComponent(oid) + '&acct=' + encodeURIComponent(acct), {cache: 'no-store'});
+    const j = await r.json();
+    if (!j.ok){ body.innerHTML = `<div class="vHead">场地订单详情</div><div class="warn">${esc(j.msg || '获取失败')}</div><button class="vClose" onclick="closeModal()">关闭</button>`; return; }
+    const v = j.voucher;
+    body.innerHTML = `
+      <div class="vHead">场地订单详情</div>
+      <div class="vBanner">${String(v.PayStatus) === '1' ? '本订单已支付完成' : esc(v.PayStatusText)}</div>
+      <div class="vRow"><span>订单号</span><b>${esc(v.BillNo || v.OID)}</b></div>
+      <div class="vRow"><span>场馆</span><b>${esc(v.VenueName)}</b></div>
+      <div class="vRow"><span>预订人</span><b>${esc(v.MemberName)}</b></div>
+      <div class="vRow"><span>学工号</span><b>${esc(v.MemberNo)}</b></div>
+      <div class="vRow"><span>订单状态</span><b>${esc(v.PayStatusText)}</b></div>
+      <div class="vRow"><span>金额</span><b>${esc(v.Price)}元</b></div>
+      <div class="vRow"><span>实付金额</span><b>${esc(v.FinalPrice)}(元/次)</b></div>
+      <div class="vField">
+        <div class="vn">① ${esc(v.FieldName)}</div>
+        <div class="vRow"><span>时间</span><b>${esc(v.OrderDate)} ${esc(v.weekname)} ${esc(v.BeginTime)}-${esc(v.EndTime)}</b></div>
+        <div class="vRow"><span>金额</span><b>${esc(v.DetailPrice)}元</b></div>
+        <div class="vRow" style="border-bottom:none"><span>实付金额</span><b>${esc(v.DetailFinalPrice)}元</b></div>
+      </div>
+      ${v.ewm_url ? `<div class="vQr"><img src="${v.ewm_url}" alt="验票二维码"><p>验票二维码</p></div>` : ''}
+      <button class="vClose primary" onclick="closeModal()">关闭</button>`;
+  } catch(e){
+    body.innerHTML = `<div class="vHead">场地订单详情</div><div class="warn">加载失败：${esc(e)}</div><button class="vClose" onclick="closeModal()">关闭</button>`;
+  }
+}
+function closeModal(){ $('modal').classList.remove('show'); }
+
+
+
+/* ---------- 自动预约计划 ---------- */
+const SLOT_TIMES = ['08:30','09:30','10:30','11:30','12:30','13:30','14:30','15:30','16:30','17:30','18:30','19:30','20:30'];
+const PLAN_COURTS = Array.from({length: 9}, (_, i) => String(i + 1).padStart(2, '0'));
+let planTargets = [];
+function slotEnd(i){ const b = SLOT_TIMES[i]; const [h, m] = b.split(':').map(Number); return String(h + 1).padStart(2, '0') + ':' + String(m).padStart(2, '0'); }
+function slotOneRange(i){ return SLOT_TIMES[i] + '–' + slotEnd(i); }
+function slotLabel(i){ return (i + 1) + '. ' + slotOneRange(i); }
+function offsetDateStr(days){ const d = new Date(Date.now() + days * 86400000); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function tomorrowStr(){ return offsetDateStr(1); }
+
+function normalizePlanTargets(plan){
+  if (plan && Array.isArray(plan.targets) && plan.targets.length){
+    return plan.targets
+      .filter(t => t && PLAN_COURTS.includes(String(t.court).padStart(2,'0')) && Number(t.slot) >= 0 && Number(t.slot) <= 12)
+      .slice(0, 2)
+      .map(t => ({court: String(t.court).padStart(2,'0'), slot: Number(t.slot)}))
+      .sort((a, b) => a.slot - b.slot || a.court.localeCompare(b.court));
+  }
+  if (plan && plan.court != null && plan.slot != null){
+    const c = String(plan.court).padStart(2, '0');
+    const s = Math.max(0, Math.min(11, Number(plan.slot)));
+    return [{court: c, slot: s}, {court: c, slot: s + 1}];
+  }
+  return [];
+}
+
+function describePlanTargets(list){
+  if (!list.length) return '';
+  if (list.length === 2 && list[0].court === list[1].court && list[1].slot === list[0].slot + 1){
+    return `羽毛球${list[0].court} 场 ${SLOT_TIMES[list[0].slot]}–${slotEnd(list[1].slot)}`;
+  }
+  return list.map(t => `羽毛球${t.court} 场 ${slotOneRange(t.slot)}`).join(' + ');
+}
+
+function syncPlanDateChips(){
+  const val = $('planDate').value;
+  document.querySelectorAll('.planDateChip').forEach(btn => {
+    btn.classList.toggle('active', val === offsetDateStr(Number(btn.dataset.offset)));
+  });
+}
+
+function renderPlanGrid(){
+  const altCourt = $('planAltCourt').checked;
+  const altSlot = $('planAltSlot').checked;
+  const dateStr = $('planDate').value || tomorrowStr();
+  const sorted = planTargets.slice().sort((a, b) => a.slot - b.slot || a.court.localeCompare(b.court));
+  if (sorted.length){
+    $('planCourt').value = sorted[0].court;
+    $('planSlot').value = String(sorted[0].slot);
+    const accts = sorted.length * 4;
+    $('planTargetPreview').innerHTML = `已选 ${sorted.length} 个时段（${accts} 账号）：<b>${esc(dateStr)} · ${esc(describePlanTargets(sorted))}</b>`;
+  } else {
+    $('planTargetPreview').innerHTML = `请点击下方表格自由点选 1 个或 2 个时段格子`;
+  }
+  $('btnSavePlan').disabled = !sorted.length;
+  syncPlanDateChips();
+
+  const pickedRows = new Set(sorted.map(t => t.slot));
+  const pickedCourts = new Set(sorted.map(t => t.court));
+  let html = '<thead><tr><th class="timecol">时段</th>' + PLAN_COURTS.map(c => `<th>${c}号场</th>`).join('') + '</tr></thead><tbody>';
+  for (let r = 0; r < SLOT_TIMES.length; r++) {
+    const end = slotEnd(r);
+    html += `<tr><td class="timecol">${r + 1}. ${SLOT_TIMES[r]}-${end}</td>`;
+    for (const c of PLAN_COURTS) {
+      const idx = sorted.findIndex(t => t.court === c && t.slot === r);
+      const isPicked = idx >= 0;
+      const isAlt = !isPicked && ((altCourt && pickedRows.has(r)) || (altSlot && pickedCourts.has(c)));
+      const cls = isPicked ? 'pcell picked' : isAlt ? 'pcell alt' : 'pcell';
+      const txt = isPicked ? (sorted.length === 1 ? '已选' : (idx === 0 ? '时段 ①' : '时段 ②')) : isAlt ? '备选' : '·';
+      const tip = isPicked ? `再次点击取消 ${c}号场 ${slotOneRange(r)}` : `点击选择 ${c}号场 ${slotOneRange(r)}`;
+      html += `<td class="${cls}" data-r="${r}" data-c="${c}" title="${tip}">${txt}</td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</tbody>';
+  $('planTable').innerHTML = html;
+}
+
+$('planTable').onclick = e => {
+  const td = e.target.closest('td.pcell');
+  if (!td) return;
+  const r = Number(td.dataset.r);
+  const c = td.dataset.c;
+  const existing = planTargets.findIndex(t => t.court === c && t.slot === r);
+  if (existing >= 0) {
+    planTargets.splice(existing, 1);
+    $('planMsg').textContent = '';
+  } else if (planTargets.length < 2) {
+    planTargets.push({court: c, slot: r});
+    $('planMsg').textContent = '';
+  } else {
+    planTargets.shift();
+    planTargets.push({court: c, slot: r});
+    $('planMsg').textContent = '最多选择 2 个时段（8 账号），已替换最早选中的格子';
+  }
+  renderPlanGrid();
+};
+
+$('btnClearPlanTargets').onclick = () => {
+  planTargets = [];
+  $('planMsg').textContent = '';
+  renderPlanGrid();
+};
+
+document.querySelectorAll('.planDateChip').forEach(btn => {
+  btn.onclick = () => {
+    $('planDate').value = offsetDateStr(Number(btn.dataset.offset));
+    renderPlanGrid();
+  };
+});
+['planDate', 'planAltCourt', 'planAltSlot'].forEach(id => {
+  const el = $(id);
+  if (el) el.addEventListener('change', () => { if (planBuilt) renderPlanGrid(); });
+});
+
+function updatePlanBanner(){
+  const p = S && S.plan;
+  const sc = (S && S.sched) || {state: 'off'};
+  const active = Boolean(p && p.enabled && !['off', 'done', 'expired', 'failed'].includes(sc.state));
+  const dot = $('planModeDot');
+  if (dot) dot.classList.toggle('on', active);
+  const banner = $('planActiveBanner');
+  if (!banner) return;
+  if (!active || planMode) {
+    banner.hidden = true;
+    return;
+  }
+  const list = normalizePlanTargets(p);
+  const stMap = {armed:'待执行', logging_in:'核验登录中', waiting_login:'等待登录重试', waiting_net:'等待校园网', waiting_grid:'等待放号', running:'执行中'};
+  $('planBannerText').innerHTML = `已启用自动预约：<b>${esc(p.date)} · ${esc(describePlanTargets(list))}</b>（${list.length * 4} 账号）· ${esc(stMap[sc.state] || sc.state)}`;
+  banner.hidden = false;
+}
+
+function initPlanUI(){
+  planBuilt = true;
+  $('planCourt').innerHTML = PLAN_COURTS.map(c => `<option value="${c}">${c} 号场</option>`).join('');
+  $('planSlot').innerHTML = Array.from({length: 13}, (_, i) => `<option value="${i}">${slotLabel(i)}</option>`).join('');
+  const p = S.plan;
+  if (p && p.date){
+    $('planEnabled').checked = !!p.enabled;
+    $('planDate').value = p.date;
+    planTargets = normalizePlanTargets(p);
+    $('planAltCourt').checked = !!p.alt_court;
+    $('planAltSlot').checked = !!p.alt_slot;
+    $('planStart').value = p.start_time || '07:01';
+    $('planGap').value = p.gap || 30;
+    $('planAllowOther').checked = !!p.allow_other;
+  } else {
+    $('planDate').value = tomorrowStr();
+    planTargets = [];
+  }
+  renderPlanGrid();
+}
+function updatePlanState(){
+  const sc = S.sched || {state: 'off', logs: []};
+  const map = {off: '未启用', armed: '待执行', logging_in: '核验登录中…', waiting_login: '登录核验未通过，等待重试', waiting_net: S.health?.net_reason || '等待校园网恢复…', waiting_grid: '等待 7:00 放号…', running: '预约执行中…', done: '已完成', failed: '失败', expired: '已过期'};
+  const clsMap = {armed:'armed', logging_in:'running', running:'running', waiting_grid:'armed', waiting_login:'warn', waiting_net:'warn', expired:'warn', failed:'fail', done:'armed'};
+  const pill = $('planState');
+  pill.textContent = map[sc.state] || sc.state;
+  pill.className = 'planStatePill ' + (clsMap[sc.state] || '');
+  $('planLogs').textContent = (sc.logs && sc.logs.length) ? sc.logs.join('\n') : '暂无';
+  updatePlanBanner();
+}
+$('btnSavePlan').onclick = async () => {
+  const sorted = planTargets.slice().sort((a, b) => a.slot - b.slot || a.court.localeCompare(b.court));
+  if (!sorted.length){ $('planMsg').textContent = '请先在表格中点选 1 个或 2 个时段格子'; return; }
+  const body = {
+    enabled: $('planEnabled').checked,
+    date: $('planDate').value,
+    targets: sorted,
+    court: sorted[0].court,
+    slot: sorted[0].slot,
+    alt_court: $('planAltCourt').checked,
+    alt_slot: $('planAltSlot').checked,
+    gap: parseInt($('planGap').value || '30', 10),
+    start_time: $('planStart').value || '07:01',
+    allow_other: $('planAllowOther').checked,
+  };
+  if (!body.date){ $('planMsg').textContent = '请选择日期'; return; }
+  const r = await fetch('/api/plan', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json();
+  $('planMsg').textContent = j.msg || '';
+  pollNow();
+};
+
+/* ---------- 今日凭证 ---------- */
+let voucherRequest=0;
+document.addEventListener('error',e=>{
+  const img=e.target;
+  if(img instanceof HTMLImageElement && img.closest('.vCard,.vQr')){
+    img.hidden=true;
+    if(img.nextElementSibling) img.nextElementSibling.textContent='二维码未加载，请连接校园网后刷新';
+  }
+},true);
+async function loadVouchers(force){
+  const seq=++voucherRequest;
+  $('voucherStatus').textContent = '加载中…';
+  try {
+    const r = await fetch('/api/vouchers_today' + (force ? '?force=1' : ''), {cache: 'no-store'});
+    const j = await r.json();
+    if(seq!==voucherRequest) return;
+    if (!j.ok){ $('voucherStatus').textContent = '加载失败'; return; }
+    const list = j.vouchers || [];
+    bookedToday=new Set(list.map(v=>v.acct));
+    voucherDay=dateHere();
+    showTodayMap(list);
+    if (!list.length){
+      $('voucherList').innerHTML = '<div class="muted">今天暂无预约凭证</div>';
+    } else {
+      $('voucherList').innerHTML = list.map(v => `
+        <div class="vCard">
+          <div class="vTop"><span>${esc(v.FieldName)}</span><span class="badge ${['1','5'].includes(String(v.PayStatus)) ? '' : 'unpaid'}">${esc(v.PayStatusText)}</span></div>
+          <div class="vLine"><span>时间</span><b>${esc(v.OrderDate)} ${esc(v.BeginTime)}-${esc(v.EndTime)}</b></div>
+          <div class="vLine"><span>预订人</span><b>${esc(v.MemberName)}（${esc(v.MemberNo)}）</b></div>
+          <div class="vLine"><span>订单号</span><b>${esc(v.BillNo || v.OID)}</b></div>
+          <div class="vLine"><span>场馆</span><b>${esc(v.VenueName)}</b></div>
+          ${v.ewm_url ? `<img class="qr" src="${v.ewm_url}" alt="验票二维码" onclick="window.open('${v.ewm_url}','_blank')"><div class="qrHint">验票二维码（点击放大）</div>` : ''}
+        </div>`).join('');
+    }
+    $('voucherStatus').textContent = '共 ' + list.length + ' 张';
+  } catch(e){ if(seq===voucherRequest) $('voucherStatus').textContent = '加载失败'; }
+}
+$('btnVouchers').onclick = () => loadVouchers(true);
+
+/* ---------- 时钟 ---------- */
+setInterval(() => {
+  const now = srvNow();
+  $('srvClock').textContent = fmtTime(now);
+  let txt = '';
+  const t002 = todayAt(7, 0, 2), t010 = todayAt(7, 1, 0);
+  if (now < t002){
+    const d = Math.floor(t002 - now);
+    txt = `距 7:00 放号还有 ${pad2(Math.floor(d / 60))}:${pad2(d % 60)}`;
+  } else if (now < t010){
+    const d = Math.ceil(t010 - now);
+    txt = `已放号 · 请选择场地 · ${d} 秒后开始提交`;
+  } else txt = '7:01 已过 · 选好后立即提交';
+  $('countdown').textContent = txt;
+  if (S && (S.job.state === 'waiting')) renderJob();
+}, 250);
+
+async function pollNow(){
+  try {
+    const r = await fetch('/api/state', {cache: 'no-store'});
+    S = await r.json(); srvOffset = S.server_epoch - S.local_epoch; onState();
+  } catch(e){}
+}
+
+/* 记住上次设置 */
+(function init(){
+  const iv=localStorage.getItem('cgyy_grid_interval');
+  if(['0','60','120','300'].includes(iv)) $('gridInterval').value=iv;
+  const st = localStorage.getItem('cgyy_start'); if (st) $('startTime').value = st;
+  const gp = localStorage.getItem('cgyy_gap'); if (gp) $('gap').value = gp;
+  const ao = localStorage.getItem('cgyy_allowOther'); if (ao) $('allowOther').checked = (ao === '1');
+  poll();
+  setTimeout(() => {if(!voucherRequest && S && !S.login.running) loadVouchers(false);}, 1200);
+})();
+</script>
+</body>
+</html>
